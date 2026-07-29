@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Reçete";
+}
+
+<div class="alert alert-info small mb-3">
+    <strong>Mantık:</strong>
+    Hammaddeler sadece <em>stoktan düşmek</em> için (ör. Kaşar 2 dilim).
+    <strong>Satış fiyatı</strong> ve <strong>barkod</strong> tamamen senin yazdığın değerdir; hammadde alış fiyatından hesaplanmaz.
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">Yeni reçeteli ürün</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Ürün adı</label>
+                    <input type="text" id="recipeName" class="form-control form-control-lg" placeholder="Örn: Sade Tost" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Barkod (sen yaz)</label>
+                    <input type="text" id="recipeBarcode" class="form-control form-control-lg" placeholder="Örn: 88001" inputmode="numeric" autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Satış fiyatı / etiket (sen yaz, TL)</label>
+                    <input type="number" id="recipePrice" class="form-control form-control-lg" min="0.01" step="0.01" placeholder="Örn: 50" />
+                </div>
+
+                <h6 class="fw-semibold mt-3">Stok düşümü (hammaddeler)</h6>
+                <p class="text-muted small mb-2">Fiyatı etkilemez. Satışta bu miktarlar stoğundan düşer.</p>
+                <div id="ingredientRows"></div>
+                <button type="button" class="btn btn-outline-dark btn-sm mt-2" id="btnAddIngredient">+ Hammadde</button>
+
+                <button type="button" class="btn btn-success btn-lg w-100 mt-4" id="btnSaveRecipe">Kaydet</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Kayıtlı reçeteler</div>
+            <ul class="list-group list-group-flush" id="recipeList"></ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/recipe.js" asp-append-version="true"></script>
+}

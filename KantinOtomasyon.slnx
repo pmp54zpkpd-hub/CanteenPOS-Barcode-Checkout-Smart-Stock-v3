@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KantinOtomasyon.API/KantinOtomasyon.API.csproj" />
+    <Project Path="src/KantinOtomasyon.Domain/KantinOtomasyon.Domain.csproj" />
+    <Project Path="src/KantinOtomasyon.Infrastructure/KantinOtomasyon.Infrastructure.csproj" />
+    <Project Path="src/KantinOtomasyon.Web/KantinOtomasyon.Web.csproj" />
+  </Folder>
+</Solution>

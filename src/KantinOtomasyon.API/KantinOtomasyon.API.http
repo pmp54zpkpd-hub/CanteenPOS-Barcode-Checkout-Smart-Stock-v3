@@ -1,0 +1,6 @@
+@KantinOtomasyon.API_HostAddress = http://localhost:5027
+
+GET {{KantinOtomasyon.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

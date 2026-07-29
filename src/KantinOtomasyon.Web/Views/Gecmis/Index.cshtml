@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Alış Geçmişi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h4 class="mb-0">Alış geçmişi</h4>
+        <div class="text-muted small">Ürün veya tedarikçi ara → ürüne tıkla. Loglar elle silinmeden kalır.</div>
+    </div>
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-lg-7">
+        <div class="input-group input-group-lg">
+            <input type="search" id="searchQ" class="form-control" placeholder="Ürün adı veya tedarikçi (örn: Metro Çikolata / Migros)" enterkeyhint="search" />
+            <button type="button" class="btn btn-dark" id="btnSearch">Ara</button>
+            <button type="button" class="btn btn-outline-secondary" id="btnClearSearch">Temizle</button>
+        </div>
+        <div class="form-text" id="searchHint">Boş bırakırsan tüm ürünler listelenir.</div>
+    </div>
+    <div class="col-8 col-lg-3">
+        <select id="categoryFilter" class="form-select form-select-lg">
+            <option value="">Tüm kategoriler</option>
+        </select>
+    </div>
+    <div class="col-4 col-lg-2">
+        <button type="button" class="btn btn-outline-dark btn-lg w-100" id="btnRefresh">Yenile</button>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5" id="productListCol">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                <span>Ürünler</span>
+                <span class="small text-muted" id="resultCount"></span>
+            </div>
+            <div class="list-group list-group-flush" id="productList" style="max-height:70vh;overflow:auto;"></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-7" id="detailCol">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none me-2" id="btnBackList">← Ürünler</button>
+                    <span class="fw-semibold" id="detailTitle">Ürün seç</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger d-none" id="btnClearProductLogs">Bu ürünün tüm loglarını sil</button>
+            </div>
+            <div class="px-3 pt-2 d-none" id="detailFilterWrap">
+                <input type="search" id="detailFilter" class="form-control" placeholder="Bu ürün loglarında tedarikçi / tutar ara" />
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Tedarikçi</th>
+                            <th>Adet</th>
+                            <th>Birim</th>
+                            <th>Toplam</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="logBody">
+                        <tr><td colspan="6" class="text-center text-muted py-4">Soldan bir ürün seç.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/gecmis.js" asp-append-version="true"></script>
+}

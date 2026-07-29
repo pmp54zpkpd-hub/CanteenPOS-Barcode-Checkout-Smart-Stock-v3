@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Satış";
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7 order-2 order-lg-1">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Sepet</div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 42vh;">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Ürün</th>
+                                <th style="width:130px">Adet</th>
+                                <th>Fiyat</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted fs-5">Sepet toplamı</span>
+                    <span id="totalAmount" class="total-display">0.00 TL</span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Müşterinin verdiği para</label>
+                    <input type="number" id="givenAmount" class="form-control form-control-lg" min="0" step="0.01" value="0" inputmode="decimal" />
+                    <div class="mt-2 fs-5">Para üstü: <strong id="changeAmount" class="text-success">0.00 TL</strong></div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-8">
+                        <button type="button" id="btnCash" class="btn btn-success w-100 pos-pay-btn">Bitir (Nakit)</button>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" id="btnCard" class="btn btn-primary w-100 pos-pay-btn">Kart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5 order-1 order-lg-2">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <label class="form-label fw-semibold">Barkod</label>
+                <div class="input-group input-group-lg mb-2">
+                    <input type="text" id="manualBarcode" class="form-control" placeholder="Okut veya yaz" inputmode="numeric" autofocus />
+                    <button class="btn btn-dark" type="button" id="btnAddManual">Ekle</button>
+                </div>
+                <div class="form-text mb-3" id="lastAdded">Barkod → ürün + fiyat sepete gelir</div>
+
+                <button type="button" id="btnStartCam" class="btn btn-outline-dark w-100 mb-2">Kamerayı aç</button>
+                <button type="button" id="btnStopCam" class="btn btn-outline-secondary w-100 mb-2 d-none">Kamerayı kapat</button>
+                <div id="reader" class="rounded border bg-dark-subtle" style="min-height:0;overflow:hidden;"></div>
+                <div class="form-text" id="scanStatus"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="~/js/pos.js" asp-append-version="true"></script>
+}

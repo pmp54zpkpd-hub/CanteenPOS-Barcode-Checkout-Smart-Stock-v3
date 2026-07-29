@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Mal Girişi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="mb-3">1) Barkod</h5>
+
+                <div class="input-group input-group-lg mb-2">
+                    <input type="text" id="barcodeInput" class="form-control" placeholder="Barkod yaz veya kamerayla okut" inputmode="numeric" autofocus />
+                    <button type="button" class="btn btn-dark" id="btnFindProduct">Devam</button>
+                </div>
+                <div class="d-flex gap-2 mb-2">
+                    <button type="button" id="btnStartCam" class="btn btn-outline-dark flex-fill">Kamerayı aç</button>
+                    <button type="button" id="btnStopCam" class="btn btn-outline-secondary flex-fill d-none">Kamerayı kapat</button>
+                </div>
+                <div id="intakeReader" class="mb-2 rounded border" style="min-height:0;overflow:hidden;"></div>
+                <div class="form-text mb-3" id="camStatus"></div>
+                <div class="alert alert-light border" id="productInfo">Önce barkodu okut / yaz</div>
+                <div id="lastPurchaseBox" class="alert alert-secondary d-none small mb-3"></div>
+                <input type="hidden" id="productId" />
+                <input type="hidden" id="productBarcode" />
+
+                <hr />
+                <h5 class="mb-3">2) Alış → stoğa + geçmişe kaydet</h5>
+                <p class="text-muted small">Örn: Migros’tan 1 koli / 4000 TL → tedarikçi <em>Migros</em>, toplam alış <em>4000</em>, adet = kutudaki adet.</p>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Ürün adı</label>
+                        <input type="text" id="productName" class="form-control form-control-lg" placeholder="Örn: Ülker Metro Çikolata" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Kategori</label>
+                        <div class="input-group input-group-lg">
+                            <select id="categoryId" class="form-select"></select>
+                            <input type="text" id="categoryNew" class="form-control" placeholder="Yeni kategori (opsiyonel)" />
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tedarikçi <span class="text-danger">*</span></label>
+                        <input type="text" id="supplierName" class="form-control form-control-lg" list="supplierList" placeholder="Örn: Migros" required />
+                        <datalist id="supplierList"></datalist>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Toplam alış (TL) <span class="text-danger">*</span></label>
+                        <input type="number" id="casePrice" class="form-control form-control-lg" min="0" step="0.01" value="0" placeholder="4000" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Adet / dilim</label>
+                        <input type="number" id="qty" class="form-control form-control-lg" min="0.01" step="0.01" value="1" />
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                            <div>
+                                <div class="small text-muted">Birim maliyet</div>
+                                <div id="unitCost" class="fw-semibold">0.00 TL</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small text-muted">Önerilen satış</div>
+                                <div id="suggestedPrice" class="suggested-price">0.00 TL</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Satış fiyatı</label>
+                        <input type="number" id="sellPrice" class="form-control form-control-lg" min="0" step="0.01" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">SKT</label>
+                        <input type="date" id="expirationDate" class="form-control form-control-lg" />
+                    </div>
+                </div>
+
+                <button type="button" id="btnSaveIntake" class="btn btn-success btn-lg w-100 mt-4">Stoğa ve geçmişe kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="~/js/malkabul.js" asp-append-version="true"></script>
+}
