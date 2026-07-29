@@ -12,9 +12,14 @@
 </div>
 <p class="text-muted small mb-3">
   Ürün sil: <strong>Ürünler</strong> sekmesi.
-  Elle stok artır/azalt: <strong>+ / −</strong> butonları.
-  SKT/fire parti sil: <strong>Partiler</strong>.
+  Satış fiyatı: satırdaki kutudan değiştirip Enter veya Kaydet.
+  Elle stok: <strong>+ / −</strong>.
 </p>
+<div class="mb-2">
+    <select id="filterPool" class="form-select form-select-sm" style="max-width:16rem;">
+        <option value="">Tüm fiyat havuzları</option>
+    </select>
+</div>
 
 <div id="panelProducts" class="card border-0 shadow-sm">
     <div class="table-responsive">
@@ -23,7 +28,9 @@
                 <tr>
                     <th>Ad</th>
                     <th>Barkod</th>
-                    <th>Satış</th>
+                    <th>Havuz</th>
+                    <th>Gramaj</th>
+                    <th>Satış fiyatı</th>
                     <th>Stok</th>
                     <th style="min-width:160px">Elle stok</th>
                     <th></th>
@@ -64,6 +71,7 @@
                 <tr>
                     <th>Ürün</th>
                     <th>Adet</th>
+                    <th>Gramaj</th>
                     <th>Alış</th>
                     <th>Tedarikçi</th>
                     <th>SKT</th>

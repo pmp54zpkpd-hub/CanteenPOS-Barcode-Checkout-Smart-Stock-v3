@@ -9,6 +9,7 @@ namespace KantinOtomasyon.API.Controllers
     public class StockIntakeRequest
     {
         public int ProductId { get; set; }
+        /// <summary>Satışa hazır adet (stoğa yazılır). Yoksa packs×unitsPerPack.</summary>
         public decimal Quantity { get; set; }
         public decimal PurchasePrice { get; set; }
         public DateTime? ExpirationDate { get; set; }
@@ -16,6 +17,12 @@ namespace KantinOtomasyon.API.Controllers
         public string? SupplierName { get; set; }
         public decimal? OverrideSellPrice { get; set; }
         public bool UpdateProductPrice { get; set; } = true;
+        public string? Gramaj { get; set; }
+        public decimal? PurchasePacks { get; set; }
+        public decimal? UnitsPerPack { get; set; }
+        public decimal? GrossPurchaseTotal { get; set; }
+        public decimal? DiscountAmount { get; set; }
+        public int? PricePoolId { get; set; }
     }
 
     [Route("api/[controller]")]
@@ -59,6 +66,12 @@ namespace KantinOtomasyon.API.Controllers
                     b.Quantity,
                     b.PurchasePrice,
                     b.ExpirationDate,
+                    b.Gramaj,
+                    b.PurchasePacks,
+                    b.UnitsPerPack,
+                    b.GrossPurchaseTotal,
+                    b.DiscountAmount,
+                    b.PricePoolId,
                     b.CreatedAt,
                     b.SupplierId,
                     SupplierName = b.Supplier != null ? b.Supplier.Name : "—"
@@ -109,8 +122,14 @@ namespace KantinOtomasyon.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] StockIntakeRequest request)
         {
-            if (request.Quantity <= 0)
-                return BadRequest(new { Message = "Miktar 0'dan büyük olmalıdır." });
+            var packs = request.PurchasePacks is > 0 ? request.PurchasePacks.Value : 0m;
+            var units = request.UnitsPerPack is > 0 ? request.UnitsPerPack.Value : 0m;
+            var readyQty = request.Quantity > 0
+                ? request.Quantity
+                : (packs > 0 && units > 0 ? packs * units : 0m);
+
+            if (readyQty <= 0)
+                return BadRequest(new { Message = "Satışa hazır adet 0'dan büyük olmalıdır." });
             if (request.PurchasePrice < 0)
                 return BadRequest(new { Message = "Alış tutarı negatif olamaz." });
             if (string.IsNullOrWhiteSpace(request.SupplierName) && !(request.SupplierId > 0))
@@ -124,13 +143,25 @@ namespace KantinOtomasyon.API.Controllers
 
             var supplierId = await ResolveSupplierIdAsync(request.SupplierId, request.SupplierName);
 
+            var gross = request.GrossPurchaseTotal ?? (request.PurchasePrice * readyQty);
+            var discount = request.DiscountAmount ?? 0m;
+            if (discount < 0) discount = 0;
+            if (packs <= 0) packs = readyQty;
+            if (units <= 0) units = 1;
+
             var batch = new StockBatch
             {
                 ProductId = request.ProductId,
-                Quantity = request.Quantity,
+                Quantity = readyQty,
                 PurchasePrice = request.PurchasePrice,
                 ExpirationDate = request.ExpirationDate,
                 SupplierId = supplierId,
+                Gramaj = string.IsNullOrWhiteSpace(request.Gramaj) ? null : request.Gramaj.Trim(),
+                PurchasePacks = packs,
+                UnitsPerPack = units,
+                GrossPurchaseTotal = gross,
+                DiscountAmount = discount,
+                PricePoolId = request.PricePoolId,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -139,8 +170,17 @@ namespace KantinOtomasyon.API.Controllers
             if (request.UpdateProductPrice && request.OverrideSellPrice.HasValue)
                 product.Price = request.OverrideSellPrice.Value;
 
-            // Kalıcı alış geçmişi: tedarikçi + toplam + birim (ürün silinse bile kalır)
-            var totalPaid = request.PurchasePrice * request.Quantity;
+            if (!string.IsNullOrWhiteSpace(request.Gramaj))
+                product.Gramaj = request.Gramaj.Trim();
+
+            if (request.PricePoolId.HasValue)
+                product.PricePoolId = request.PricePoolId.Value;
+
+            // Kalıcı alış geçmişi: net toplam (indirim sonrası)
+            var totalPaid = Math.Max(0, gross - discount);
+            if (totalPaid <= 0)
+                totalPaid = request.PurchasePrice * readyQty;
+
             _context.PriceLogs.Add(new PriceLog
             {
                 ProductId = request.ProductId,
@@ -159,7 +199,7 @@ namespace KantinOtomasyon.API.Controllers
                     ProductId = request.ProductId,
                     ProductName = product.Name,
                     SupplierId = supplierId,
-                    Quantity = request.Quantity,
+                    Quantity = readyQty,
                     UnitCost = request.PurchasePrice,
                     TotalPaid = totalPaid
                 },

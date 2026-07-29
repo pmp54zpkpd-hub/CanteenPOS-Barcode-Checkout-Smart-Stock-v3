@@ -15,14 +15,17 @@ namespace KantinOtomasyon.API.Controllers
         }
 
         [HttpGet("suggest")]
-        public async Task<IActionResult> Suggest([FromQuery] decimal casePrice, [FromQuery] decimal qty)
+        public async Task<IActionResult> Suggest(
+            [FromQuery] decimal casePrice,
+            [FromQuery] decimal qty,
+            [FromQuery] decimal markup = 1.5m)
         {
             if (qty <= 0)
                 return BadRequest(new { Message = "Adet 0'dan büyük olmalıdır." });
 
             try
             {
-                var suggestion = await _pricingService.SuggestAsync(casePrice, qty);
+                var suggestion = await _pricingService.SuggestAsync(casePrice, qty, markup);
                 return Ok(suggestion);
             }
             catch (ArgumentException ex)

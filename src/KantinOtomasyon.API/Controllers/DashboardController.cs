@@ -68,8 +68,15 @@ namespace KantinOtomasyon.API.Controllers
             var revenue = daySales.Sum(s => s.TotalAmount);
             var cashRevenue = daySales.Where(s => s.PaymentMethod == PaymentMethod.Cash).Sum(s => s.TotalAmount);
             var cardRevenue = daySales.Where(s => s.PaymentMethod == PaymentMethod.Card).Sum(s => s.TotalAmount);
+            var partnersRevenue = daySales.Where(s => s.PaymentMethod == PaymentMethod.Partners).Sum(s => s.TotalAmount);
+            var personnelRevenue = daySales.Where(s => s.PaymentMethod == PaymentMethod.Personnel).Sum(s => s.TotalAmount);
+            var studentRevenue = daySales.Where(s => s.PaymentMethod == PaymentMethod.Student).Sum(s => s.TotalAmount);
             var cashCount = daySales.Count(s => s.PaymentMethod == PaymentMethod.Cash);
             var cardCount = daySales.Count(s => s.PaymentMethod == PaymentMethod.Card);
+            var otherCount = daySales.Count(s =>
+                s.PaymentMethod == PaymentMethod.Partners
+                || s.PaymentMethod == PaymentMethod.Personnel
+                || s.PaymentMethod == PaymentMethod.Student);
 
             var cost = daySales
                 .SelectMany(s => s.SaleItems)
@@ -121,8 +128,12 @@ namespace KantinOtomasyon.API.Controllers
                 Revenue = revenue,
                 CashRevenue = cashRevenue,
                 CardRevenue = cardRevenue,
+                PartnersRevenue = partnersRevenue,
+                PersonnelRevenue = personnelRevenue,
+                StudentRevenue = studentRevenue,
                 CashCount = cashCount,
                 CardCount = cardCount,
+                OtherCount = otherCount,
                 Cost = cost,
                 NetProfit = netProfit,
                 MarginPercent = margin,

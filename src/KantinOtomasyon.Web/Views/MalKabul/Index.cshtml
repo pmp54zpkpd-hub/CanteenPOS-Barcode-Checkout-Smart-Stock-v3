@@ -7,7 +7,6 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <h5 class="mb-3">1) Barkod</h5>
-
                 <div class="input-group input-group-lg mb-2">
                     <input type="text" id="barcodeInput" class="form-control" placeholder="Barkod yaz veya kamerayla okut" inputmode="numeric" autofocus />
                     <button type="button" class="btn btn-dark" id="btnFindProduct">Devam</button>
@@ -17,61 +16,128 @@
                     <button type="button" id="btnStopCam" class="btn btn-outline-secondary flex-fill d-none">Kamerayı kapat</button>
                 </div>
                 <div id="intakeReader" class="mb-2 rounded border" style="min-height:0;overflow:hidden;"></div>
-                <div class="form-text mb-3" id="camStatus"></div>
-                <div class="alert alert-light border" id="productInfo">Önce barkodu okut / yaz</div>
+                <div class="form-text mb-2" id="camStatus"></div>
+                <div class="alert alert-light border py-2 mb-2" id="productInfo">Önce barkodu okut / yaz</div>
                 <div id="lastPurchaseBox" class="alert alert-secondary d-none small mb-3"></div>
                 <input type="hidden" id="productId" />
                 <input type="hidden" id="productBarcode" />
 
                 <hr />
-                <h5 class="mb-3">2) Alış → stoğa + geçmişe kaydet</h5>
-                <p class="text-muted small">Örn: Migros’tan 1 koli / 4000 TL → tedarikçi <em>Migros</em>, toplam alış <em>4000</em>, adet = kutudaki adet.</p>
+                <h5 class="mb-2">2) Alış</h5>
+                <p class="text-muted small mb-3">Basit giriş: adet + tutar. Paket/dilim sadece gerekirse aç.</p>
 
                 <div class="row g-3">
                     <div class="col-12">
                         <label class="form-label">Ürün adı</label>
-                        <input type="text" id="productName" class="form-control form-control-lg" placeholder="Örn: Ülker Metro Çikolata" />
+                        <input type="text" id="productName" class="form-control form-control-lg" placeholder="Ürün adı" />
                     </div>
-                    <div class="col-12">
-                        <label class="form-label">Kategori</label>
-                        <select id="categoryId" class="form-select form-select-lg mb-2">
-                            <option value="1">Genel</option>
-                        </select>
-                        <input type="text" id="categoryNew" class="form-control" placeholder="Yeni kategori (opsiyonel) — yazarsan bu kullanılır" />
-                        <div class="form-text" id="categoryHint">Listeden seç veya yeni ad yaz</div>
-                    </div>
-                    <div class="col-12">
+                    <div class="col-md-6">
                         <label class="form-label">Tedarikçi <span class="text-danger">*</span></label>
                         <input type="text" id="supplierName" class="form-control form-control-lg" list="supplierList" placeholder="Örn: Migros" required />
                         <datalist id="supplierList"></datalist>
                     </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Kategori</label>
+                        <select id="categoryId" class="form-select form-select-lg">
+                            <option value="1">Genel</option>
+                        </select>
+                    </div>
+
                     <div class="col-6">
                         <label class="form-label">Toplam alış (TL) <span class="text-danger">*</span></label>
-                        <input type="number" id="casePrice" class="form-control form-control-lg" min="0" step="0.01" value="0" placeholder="4000" />
+                        <input type="number" id="casePrice" class="form-control form-control-lg" min="0" step="0.01" value="0" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label">Adet / dilim</label>
-                        <input type="number" id="qty" class="form-control form-control-lg" min="0.01" step="0.01" value="1" />
+                        <label class="form-label">İndirim (opsiyonel)</label>
+                        <input type="number" id="discountAmount" class="form-control form-control-lg" min="0" step="0.01" value="0" />
                     </div>
                     <div class="col-12">
-                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                        <div class="small text-muted">Net alış: <strong id="netPurchase">0.00 TL</strong></div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="usePackMode" />
+                            <label class="form-check-label" for="usePackMode">Paket / dilim hesabı (opsiyonel)</label>
+                        </div>
+                    </div>
+
+                    <div id="simpleQtyBox" class="col-12 col-md-6">
+                        <label class="form-label">Stoğa giren adet <span class="text-danger">*</span></label>
+                        <input type="number" id="readyQtyInput" class="form-control form-control-lg" min="0.01" step="0.01" value="1" />
+                    </div>
+
+                    <div id="packBox" class="col-12 d-none">
+                        <div class="row g-2 p-3 border rounded bg-light">
+                            <div class="col-4">
+                                <label class="form-label small">Alış paket</label>
+                                <input type="number" id="purchasePacks" class="form-control" min="0.01" step="0.01" value="1" />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small">1 paketten birim</label>
+                                <input type="number" id="unitsPerPack" class="form-control" min="0.01" step="0.01" value="1" />
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small">Hazır adet</label>
+                                <input type="text" id="readyQty" class="form-control" readonly value="1" />
+                            </div>
+                            <div class="col-12 form-text mb-0">Örn: 3 paket × 50 dilim = 150</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="intake-price-bar">
                             <div>
-                                <div class="small text-muted">Birim maliyet</div>
+                                <span class="text-muted small">Birim</span>
                                 <div id="unitCost" class="fw-semibold">0.00 TL</div>
                             </div>
-                            <div class="text-end">
-                                <div class="small text-muted">Önerilen satış</div>
+                            <div>
+                                <label class="text-muted small d-block" for="priceMarkup">× Çarpan</label>
+                                <input type="number" id="priceMarkup" class="form-control form-control-sm" style="width:4.5rem" min="0.1" step="0.1" value="1.5" />
+                            </div>
+                            <div>
+                                <span class="text-muted small">Öneri</span>
                                 <div id="suggestedPrice" class="suggested-price">0.00 TL</div>
+                            </div>
+                            <div class="d-none" aria-hidden="true">
+                                <div id="marginCost">0.00 TL</div>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-6">
                         <label class="form-label">Satış fiyatı</label>
                         <input type="number" id="sellPrice" class="form-control form-control-lg" min="0" step="0.01" />
                     </div>
                     <div class="col-6">
+                        <label class="form-label">Planlanan satış</label>
+                        <div id="plannedSalesTotal" class="form-control form-control-lg bg-light">0.00 TL</div>
+                    </div>
+                    <div class="col-6">
                         <label class="form-label">SKT</label>
                         <input type="date" id="expirationDate" class="form-control form-control-lg" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Gramaj</label>
+                        <input type="text" id="gramaj" class="form-control form-control-lg" placeholder="opsiyonel" />
+                    </div>
+
+                    <div class="col-12">
+                        <details class="intake-more">
+                            <summary class="text-muted small">Daha fazla (kategori yeni / fiyat havuzu)</summary>
+                            <div class="row g-2 mt-2">
+                                <div class="col-12">
+                                    <input type="text" id="categoryNew" class="form-control" placeholder="Yeni kategori adı (opsiyonel)" />
+                                    <div class="form-text" id="categoryHint"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">Fiyat havuzu</label>
+                                    <select id="pricePoolId" class="form-select">
+                                        <option value="">— Yok —</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
                     </div>
                 </div>
 

@@ -22,6 +22,13 @@ namespace KantinOtomasyon.Domain.Entities
 
         public string? ButtonColor { get; set; }
 
+        /// <summary>Opsiyonel gramaj (son stok girişinden); Stok listesinde gösterilir.</summary>
+        public string? Gramaj { get; set; }
+
+        /// <summary>Fiyat havuzu (ürün cinsi); son girişte güncellenir.</summary>
+        public int? PricePoolId { get; set; }
+        public PricePool? PricePool { get; set; }
+
         public ICollection<ProductRecipe> Recipes { get; set; } = new List<ProductRecipe>();
 
         [NotMapped]

@@ -82,6 +82,11 @@ namespace KantinOtomasyon.API.Controllers
             product.IsStockTracking = product.IsRecipeProduct || updated.IsStockTracking;
             product.IsQuickSale = updated.IsQuickSale;
             product.ButtonColor = updated.ButtonColor;
+            if (updated.Gramaj != null)
+                product.Gramaj = string.IsNullOrWhiteSpace(updated.Gramaj) ? null : updated.Gramaj.Trim();
+            // PricePoolId: 0 veya null = temizle; pozitif = ata
+            if (updated.PricePoolId.HasValue)
+                product.PricePoolId = updated.PricePoolId.Value > 0 ? updated.PricePoolId : null;
 
             await _unitOfWork.CompleteAsync();
             return Ok(product);

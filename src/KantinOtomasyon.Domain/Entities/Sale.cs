@@ -9,6 +9,10 @@ namespace KantinOtomasyon.Domain.Entities
         public decimal GivenAmount { get; set; }
         public decimal ChangeAmount { get; set; }
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
+
+        /// <summary>Ortaklar / Personel / Öğrenci satışlarında zorunlu açıklama.</summary>
+        public string? PaymentNote { get; set; }
+
         public ICollection<SaleItem> SaleItems { get; set; } = new List<SaleItem>();
     }
 }

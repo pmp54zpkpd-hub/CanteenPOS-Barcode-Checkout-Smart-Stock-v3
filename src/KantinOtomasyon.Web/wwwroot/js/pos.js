@@ -126,25 +126,34 @@
     }
   });
 
-  async function completeSale(paymentMethod) {
+  async function completeSale(paymentMethod, label) {
     if (!cart.length) { alert("Sepet boş!"); return; }
     const total = getTotal();
     let given = parseFloat(document.getElementById("givenAmount").value) || 0;
+    let paymentNote = null;
+
     if (paymentMethod === 0) {
       if (given <= 0) { alert("Müşterinin verdiği parayı gir."); document.getElementById("givenAmount").focus(); return; }
       if (given < total) { alert("Alınan para yetersiz!"); return; }
-    } else given = total;
+    } else {
+      paymentNote = (prompt(label + " — kısa açıklama:") || "").trim();
+      if (!paymentNote) { alert("Açıklama zorunlu."); return; }
+      given = total;
+    }
 
     try {
       const result = await KantinApi.post("/Sales", {
         totalAmount: total,
         givenAmount: given,
         paymentMethod,
+        paymentNote,
         saleItems: cart.map(c => ({ productId: c.productId, quantity: c.quantity, unitPrice: c.unitPrice }))
       });
       const change = paymentMethod === 0 ? (given - total) : 0;
-      alert((result.Message || "Satış tamam") + `\nToplam: ${money(total)}` +
-        (paymentMethod === 0 ? `\nAlınan: ${money(given)}\nPara üstü: ${money(change)}` : "\nÖdeme: Kart"));
+      let detail = `\nToplam: ${money(total)}\nÖdeme: ${label}`;
+      if (paymentMethod === 0) detail += `\nAlınan: ${money(given)}\nPara üstü: ${money(change)}`;
+      else detail += `\nAçıklama: ${paymentNote}`;
+      alert((result.Message || result.message || "Satış tamam") + detail);
       cart.length = 0;
       document.getElementById("givenAmount").value = "0";
       renderCart();
@@ -154,8 +163,10 @@
     }
   }
 
-  document.getElementById("btnCash").addEventListener("click", () => completeSale(0));
-  document.getElementById("btnCard").addEventListener("click", () => completeSale(1));
+  document.getElementById("btnCash").addEventListener("click", () => completeSale(0, "Nakit"));
+  document.getElementById("btnPartners").addEventListener("click", () => completeSale(2, "Ortaklar"));
+  document.getElementById("btnPersonnel").addEventListener("click", () => completeSale(3, "Personel"));
+  document.getElementById("btnStudent").addEventListener("click", () => completeSale(4, "Öğrenci (ön ödemeli)"));
 
   const beepScan = () => { try { beep(); } catch { /* ignore */ } };
 

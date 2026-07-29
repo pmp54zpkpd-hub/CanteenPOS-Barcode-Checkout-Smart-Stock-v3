@@ -14,13 +14,16 @@ namespace KantinOtomasyon.Infrastructure.Services
             _context = context;
         }
 
-        public async Task<PriceSuggestion> SuggestAsync(decimal casePrice, decimal quantityInCase)
+        public async Task<PriceSuggestion> SuggestAsync(decimal casePrice, decimal quantityInCase, decimal markup = 1.5m)
         {
             if (quantityInCase <= 0)
                 throw new ArgumentException("Koli adedi 0'dan büyük olmalıdır.", nameof(quantityInCase));
 
+            // Varsayılan 1.5; UI'dan gelen çarpan geçersizse aynı kalır
+            if (markup <= 0) markup = 1.5m;
+
             var unitCost = casePrice / quantityInCase;
-            var rawSell = unitCost * 1.5m;
+            var rawSell = unitCost * markup;
             var suggested = await RoundUpAsync(rawSell);
 
             return new PriceSuggestion

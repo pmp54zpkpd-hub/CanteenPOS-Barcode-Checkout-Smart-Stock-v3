@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "Kasa";
+    TimeZoneInfo tz;
+    try { tz = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time"); }
+    catch {
+        try { tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"); }
+        catch { tz = TimeZoneInfo.Local; }
+    }
+    var todayLocal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz).Date;
+    var todayIso = todayLocal.ToString("yyyy-MM-dd");
+    var todayTr = todayLocal.ToString("dd.MM.yyyy");
+}
+
+<style>
+  .kasa-card { border: 0; border-radius: 1rem; box-shadow: 0 0.35rem 1rem rgba(15,61,46,.08); }
+  .kasa-label { font-size: .8rem; text-transform: uppercase; color: #6c757d; }
+  .kasa-value { font-size: 1.45rem; font-weight: 700; }
+</style>
+
+<div class="mb-3" data-today-iso="@todayIso">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Kasa</h4>
+            <div class="text-muted small">Günlük başlangıç, nakit satış, banka, harcama, sayım ve net gün sonu</div>
+        </div>
+        <button type="button" class="btn btn-outline-dark btn-sm" id="btnRefresh">Yenile</button>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="fw-semibold">Bugün:</span>
+        <span class="badge text-bg-dark fs-6" id="kasaTodayBadge">@todayTr</span>
+        <input type="text" id="daySearch" class="form-control form-control-sm" style="max-width:11rem;" placeholder="gg.aa.yyyy" value="@todayTr" />
+        <button type="button" class="btn btn-dark btn-sm" id="btnDaySearch">Getir</button>
+        <button type="button" class="btn btn-warning btn-sm" id="btnToday">Bugün</button>
+    </div>
+    <div class="small text-muted mb-3" id="kasaHint">Gösterilen: @todayTr</div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Başlangıç kasa</div>
+            <div class="kasa-value" id="vOpening">0,00 TL</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Satış (toplam)</div>
+            <div class="kasa-value" id="vSales">0,00 TL</div>
+            <div class="small text-muted" id="vSalesBreak">nakit 0</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Hesaplanan gün sonu</div>
+            <div class="kasa-value" id="vEnd">0,00 TL</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Net gün sonu</div>
+            <div class="kasa-value text-success" id="vNetEnd">0,00 TL</div>
+            <div class="small text-muted">Ertesi gün başlangıç</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Bankaya yatan</div>
+            <div class="kasa-value" id="vBank">0,00 TL</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Kasadan harcama</div>
+            <div class="kasa-value" id="vCashExp">0,00 TL</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Ortaklar (harcama)</div>
+            <div class="kasa-value" id="vPartners">0,00 TL</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Personel (harcama)</div>
+            <div class="kasa-value" id="vPersonnel">0,00 TL</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-4">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Satış · Ortaklar / Personel / Öğrenci</div>
+            <div class="small" id="vNonCashSales">—</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Sayım yapılan gün sonu</div>
+            <div class="kasa-value" id="vCounted">—</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card kasa-card"><div class="card-body">
+            <div class="kasa-label">Kasa durumu</div>
+            <div class="kasa-value" id="vStatus">—</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Manuel giriş</div>
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label">Başlangıç kasa</label>
+                <input type="number" id="inpOpening" class="form-control" min="0" step="0.01" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label">Bankaya yatan</label>
+                <input type="number" id="inpBank" class="form-control" min="0" step="0.01" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label">Sayım gün sonu</label>
+                <input type="number" id="inpCounted" class="form-control" min="0" step="0.01" placeholder="Fiziki sayım" />
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label">Not</label>
+                <input type="text" id="inpNote" class="form-control" placeholder="Fazla/eksik notu" />
+            </div>
+            <div class="col-12">
+                <button type="button" class="btn btn-success" id="btnSaveKasa">Kaydet</button>
+                <a class="btn btn-outline-secondary ms-2" href="/Harcama">Harcamaya git</a>
+            </div>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+            Hesaplanan = Başlangıç + Nakit satış − Banka − Kasadan/Ortaklar/Personel harcama.
+            Sayım girilirse net = sayım; yoksa net = hesaplanan. Net, ertesi gün başlangıç olur.
+            Ortaklar/Personel/Öğrenci <em>satışları</em> kasaya nakit eklemez.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/kasa.js" asp-append-version="true"></script>
+}

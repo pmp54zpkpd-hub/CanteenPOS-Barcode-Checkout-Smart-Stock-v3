@@ -17,6 +17,66 @@ namespace KantinOtomasyon.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.10");
 
+            modelBuilder.Entity("KantinOtomasyon.Domain.Entities.AppSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DefaultMarkup")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AppSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DefaultMarkup = 1.5m
+                        });
+                });
+
+            modelBuilder.Entity("KantinOtomasyon.Domain.Entities.CashDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("BankDeposit")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CashSurplusShortage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("CountedEndCash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("OpeningCash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SurplusNote")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique();
+
+                    b.ToTable("CashDays");
+                });
+
             modelBuilder.Entity("KantinOtomasyon.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -33,6 +93,35 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("KantinOtomasyon.Domain.Entities.Expense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExpenseType")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date");
+
+                    b.ToTable("Expenses");
                 });
 
             modelBuilder.Entity("KantinOtomasyon.Domain.Entities.PriceLog", b =>
@@ -65,6 +154,33 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.ToTable("PriceLogs");
                 });
 
+            modelBuilder.Entity("KantinOtomasyon.Domain.Entities.PricePool", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("BasePrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("BasketCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PricePools");
+                });
+
             modelBuilder.Entity("KantinOtomasyon.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -81,6 +197,9 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gramaj")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsQuickSale")
@@ -101,9 +220,14 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PricePoolId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("PricePoolId");
 
                     b.ToTable("Products");
                 });
@@ -194,6 +318,9 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("PaymentNote")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("TEXT");
 
@@ -271,11 +398,26 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("DiscountAmount")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("ExpirationDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Gramaj")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("GrossPurchaseTotal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PricePoolId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("PurchasePacks")
+                        .HasColumnType("TEXT");
 
                     b.Property<decimal>("PurchasePrice")
                         .HasColumnType("TEXT");
@@ -286,7 +428,12 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.Property<int?>("SupplierId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal>("UnitsPerPack")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("PricePoolId");
 
                     b.HasIndex("ProductId");
 
@@ -343,7 +490,14 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("KantinOtomasyon.Domain.Entities.PricePool", "PricePool")
+                        .WithMany()
+                        .HasForeignKey("PricePoolId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Category");
+
+                    b.Navigation("PricePool");
                 });
 
             modelBuilder.Entity("KantinOtomasyon.Domain.Entities.ProductRecipe", b =>
@@ -405,6 +559,11 @@ namespace KantinOtomasyon.Infrastructure.Migrations
 
             modelBuilder.Entity("KantinOtomasyon.Domain.Entities.StockBatch", b =>
                 {
+                    b.HasOne("KantinOtomasyon.Domain.Entities.PricePool", "PricePool")
+                        .WithMany()
+                        .HasForeignKey("PricePoolId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("KantinOtomasyon.Domain.Entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
@@ -414,6 +573,8 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.HasOne("KantinOtomasyon.Domain.Entities.Supplier", "Supplier")
                         .WithMany("StockBatches")
                         .HasForeignKey("SupplierId");
+
+                    b.Navigation("PricePool");
 
                     b.Navigation("Product");
 

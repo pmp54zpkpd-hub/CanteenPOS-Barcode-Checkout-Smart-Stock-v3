@@ -9,7 +9,7 @@ namespace KantinOtomasyon.Domain.Services
 
     public interface IPricingService
     {
-        Task<PriceSuggestion> SuggestAsync(decimal casePrice, decimal quantityInCase);
+        Task<PriceSuggestion> SuggestAsync(decimal casePrice, decimal quantityInCase, decimal markup = 1.5m);
         decimal RoundUp(decimal amount);
     }
 }

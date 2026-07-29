@@ -62,16 +62,33 @@ namespace KantinOtomasyon.API.Controllers
             sale.TotalAmount = Math.Round(computedTotal, 2);
             sale.CreatedAt = DateTime.UtcNow;
 
-            if (sale.PaymentMethod == PaymentMethod.Card)
+            var method = sale.PaymentMethod;
+            // Kart yeni satışta kabul edilmez (eski kayıtlar kalır)
+            if (method == PaymentMethod.Card)
+                return BadRequest(new { Message = "Kart ödemesi kaldırıldı. Nakit, Ortaklar, Personel veya Öğrenci seç." });
+
+            var needsNote = method == PaymentMethod.Partners
+                || method == PaymentMethod.Personnel
+                || method == PaymentMethod.Student;
+
+            if (needsNote)
             {
+                if (string.IsNullOrWhiteSpace(sale.PaymentNote))
+                    return BadRequest(new { Message = "Bu ödeme tipi için açıklama zorunlu." });
+                sale.PaymentNote = sale.PaymentNote.Trim();
                 sale.GivenAmount = sale.TotalAmount;
                 sale.ChangeAmount = 0;
             }
-            else
+            else if (method == PaymentMethod.Cash)
             {
                 if (sale.GivenAmount < sale.TotalAmount)
                     return BadRequest(new { Message = "Alınan para toplam tutardan küçük olamaz." });
                 sale.ChangeAmount = sale.GivenAmount - sale.TotalAmount;
+                sale.PaymentNote = null;
+            }
+            else
+            {
+                return BadRequest(new { Message = "Geçersiz ödeme tipi." });
             }
 
             var deduction = await _stockDeduction.DeductForSaleAsync(sale);
@@ -87,7 +104,8 @@ namespace KantinOtomasyon.API.Controllers
                 Total = sale.TotalAmount,
                 Given = sale.GivenAmount,
                 Change = sale.ChangeAmount,
-                PaymentMethod = sale.PaymentMethod.ToString()
+                PaymentMethod = sale.PaymentMethod.ToString(),
+                PaymentNote = sale.PaymentNote
             });
         }
     }

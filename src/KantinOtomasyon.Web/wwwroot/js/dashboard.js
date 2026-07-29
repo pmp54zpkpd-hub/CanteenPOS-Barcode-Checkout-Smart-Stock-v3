@@ -145,16 +145,26 @@
     if (el("ozetTitle")) el("ozetTitle").textContent = formatLong(selectedDate, !!s.isToday);
     if (el("ozetSub")) {
       el("ozetSub").textContent =
-        (s.saleCount || 0) + " satis · nakit " + (s.cashCount || 0) + " · kart " + (s.cardCount || 0);
+        (s.saleCount || 0) + " satis · nakit " + (s.cashCount || 0) +
+        " · diger " + (s.otherCount || 0);
     }
     if (el("kpiRevenue")) el("kpiRevenue").textContent = money(s.revenue);
     if (el("kpiCash")) el("kpiCash").textContent = money(s.cashRevenue);
-    if (el("kpiCard")) el("kpiCard").textContent = money(s.cardRevenue);
     if (el("kpiProfit")) el("kpiProfit").textContent = money(s.netProfit);
     if (el("kpiCost")) el("kpiCost").textContent = money(s.cost);
     if (el("kpiSaleCount")) el("kpiSaleCount").textContent = (s.saleCount || 0) + " satis";
     if (el("kpiCashCount")) el("kpiCashCount").textContent = (s.cashCount || 0) + " islem";
-    if (el("kpiCardCount")) el("kpiCardCount").textContent = (s.cardCount || 0) + " islem";
+    var otherTotal = (Number(s.partnersRevenue) || 0) + (Number(s.personnelRevenue) || 0) + (Number(s.studentRevenue) || 0);
+    if (el("kpiOther")) el("kpiOther").textContent = money(otherTotal);
+    if (el("kpiOtherBreak")) el("kpiOtherBreak").textContent =
+      "ortaklar " + money(s.partnersRevenue) +
+      " · personel " + money(s.personnelRevenue) +
+      " · ogrenci " + money(s.studentRevenue);
+    if (el("kpiOtherCount")) el("kpiOtherCount").textContent = (s.otherCount || 0) + " islem";
+    if (el("kpiCardLegacy")) {
+      var card = Number(s.cardRevenue) || 0;
+      el("kpiCardLegacy").textContent = card > 0 ? ("Eski kart: " + money(card)) : "";
+    }
     if (el("kpiMargin")) el("kpiMargin").textContent = "Marj %" + Number(s.marginPercent || 0).toFixed(1);
     if (el("kpiAvg")) el("kpiAvg").textContent = "Ort. sepet " + money(s.avgTicket);
     if (el("kpiProfit")) {
@@ -257,7 +267,7 @@
   on("btnResetProfit", function () { reset(null, "Kazanci sifirla?").catch(showErr); });
   on("btnResetCost", function () { reset(null, "Maliyeti sifirla?").catch(showErr); });
   on("btnResetCash", function () { reset("cash", "Nakiti sifirla?").catch(showErr); });
-  on("btnResetCard", function () { reset("card", "Karti sifirla?").catch(showErr); });
+  // Kart sifirlama kaldirildi — eski kart kayitlari ozet meta'da gorunur
 
   loadAll().catch(showErr);
 })();

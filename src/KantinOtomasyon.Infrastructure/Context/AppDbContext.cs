@@ -19,10 +19,35 @@ namespace KantinOtomasyon.Infrastructure.Context
         public DbSet<SaleItemBatch> SaleItemBatches { get; set; }
         public DbSet<PriceLog> PriceLogs { get; set; }
         public DbSet<ProductRecipe> ProductRecipes { get; set; }
+        public DbSet<Expense> Expenses { get; set; }
+        public DbSet<CashDay> CashDays { get; set; }
+        public DbSet<AppSettings> AppSettings { get; set; }
+        public DbSet<PricePool> PricePools { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Product>()
+                .HasOne(p => p.PricePool)
+                .WithMany()
+                .HasForeignKey(p => p.PricePoolId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<StockBatch>()
+                .HasOne(b => b.PricePool)
+                .WithMany()
+                .HasForeignKey(b => b.PricePoolId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<AppSettings>().HasData(
+                new AppSettings
+                {
+                    Id = 1,
+                    DefaultMarkup = 1.5m,
+                    CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                }
+            );
 
             modelBuilder.Entity<ProductRecipe>()
                 .HasOne(pr => pr.ParentProduct)
@@ -52,6 +77,13 @@ namespace KantinOtomasyon.Infrastructure.Context
                 .WithMany()
                 .HasForeignKey(p => p.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CashDay>()
+                .HasIndex(c => c.Date)
+                .IsUnique();
+
+            modelBuilder.Entity<Expense>()
+                .HasIndex(e => e.Date);
 
             modelBuilder.Entity<RoundingRule>().HasData(
                 new RoundingRule
