@@ -51,7 +51,14 @@ if (!app.Environment.IsDevelopment())
 
 app.UseRouting();
 app.UseAuthorization();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name.EndsWith(".js", StringComparison.OrdinalIgnoreCase))
+            ctx.Context.Response.ContentType = "application/javascript; charset=utf-8";
+    }
+});
 app.MapStaticAssets();
 app.MapReverseProxy();
 app.MapControllerRoute(

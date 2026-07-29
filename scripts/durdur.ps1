@@ -1,29 +1,45 @@
-# Kantin API/Web portlarini guvenli kapat (projeyi bozmaz)
+# Kantin API/Web duzgun kapat (port + surec + cmd pencereleri)
+$ErrorActionPreference = 'SilentlyContinue'
+
+function Stop-Tree($procId) {
+    if (-not $procId -or $procId -eq 0) { return }
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object { $_.ParentProcessId -eq $procId } |
+        ForEach-Object { Stop-Tree $_.ProcessId }
+    Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+}
+
 $ports = @(5027, 5011, 7159)
 foreach ($port in $ports) {
-    try {
-        $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
-        foreach ($c in $conns) {
-            $procId = $c.OwningProcess
-            if ($procId -and $procId -ne 0) {
-                Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-                Write-Host "Port $port (PID $procId) kapatildi."
-            }
+    $conns = Get-NetTCPConnection -LocalPort $port -State Listen,Established -ErrorAction SilentlyContinue
+    foreach ($c in $conns) {
+        $procId = $c.OwningProcess
+        if ($procId -and $procId -ne 0) {
+            Stop-Tree $procId
+            Write-Host "Port $port kapatildi (PID $procId)."
         }
-    } catch { }
+    }
 }
 
 Get-CimInstance Win32_Process -Filter "Name='dotnet.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -match 'KantinOtomasyon\.(API|Web)' } |
     ForEach-Object {
-        Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
-        Write-Host "dotnet Kantin sureci kapatildi (PID $($_.ProcessId))."
+        Stop-Tree $_.ProcessId
+        Write-Host "dotnet kapatildi (PID $($_.ProcessId))."
     }
 
-Get-Process -Name "KantinOtomasyon.API","KantinOtomasyon.Web" -ErrorAction SilentlyContinue |
+Get-Process -Name 'KantinOtomasyon.API','KantinOtomasyon.Web' -ErrorAction SilentlyContinue |
     ForEach-Object {
-        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+        Stop-Tree $_.Id
         Write-Host "$($_.ProcessName) kapatildi."
     }
 
-Write-Host "Tamam."
+Get-Process -Name cmd -ErrorAction SilentlyContinue | Where-Object {
+    $_.MainWindowTitle -match 'Kantin API|Kantin Web|Kantin - Baslat|Kantin - Durdur'
+} | ForEach-Object {
+    Stop-Tree $_.Id
+}
+
+# TIME_WAIT / kilit icin kisa bekle
+Start-Sleep -Seconds 2
+Write-Host 'Kantin kapandi.'

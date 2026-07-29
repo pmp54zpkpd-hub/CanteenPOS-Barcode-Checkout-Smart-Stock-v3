@@ -1,3 +1,4 @@
+using System.Globalization;
 using KantinOtomasyon.Domain.Enums;
 using KantinOtomasyon.Infrastructure.Context;
 using Microsoft.AspNetCore.Mvc;
@@ -27,12 +28,20 @@ namespace KantinOtomasyon.API.Controllers
             }
         }
 
+        private static string FormatDay(DateTime localDay) =>
+            localDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
         /// <summary>Takvim günü (İstanbul) → UTC aralığı.</summary>
         private static (DateTime startUtc, DateTime endUtc, DateTime localDay) DayRange(string? date)
         {
             DateTime localDay;
-            if (!string.IsNullOrWhiteSpace(date) && DateTime.TryParse(date, out var parsed))
+            if (!string.IsNullOrWhiteSpace(date) &&
+                DateTime.TryParseExact(date.Trim(), new[] { "yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy" },
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
                 localDay = DateTime.SpecifyKind(parsed.Date, DateTimeKind.Unspecified);
+            else if (!string.IsNullOrWhiteSpace(date) &&
+                     DateTime.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var loose))
+                localDay = DateTime.SpecifyKind(loose.Date, DateTimeKind.Unspecified);
             else
                 localDay = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, BizTz).Date;
 
@@ -107,7 +116,7 @@ namespace KantinOtomasyon.API.Controllers
 
             return Ok(new
             {
-                Date = localDay,
+                Date = FormatDay(localDay),
                 IsToday = isToday,
                 Revenue = revenue,
                 CashRevenue = cashRevenue,
@@ -127,11 +136,17 @@ namespace KantinOtomasyon.API.Controllers
         [HttpGet("days")]
         public async Task<IActionResult> Days([FromQuery] int take = 60)
         {
+            // Sadece ozet icin gerekli alanlar — tum SaleItemBatches cekilmesin
             var sales = await _context.Sales
                 .AsNoTracking()
-                .Include(s => s.SaleItems)
-                .ThenInclude(i => i.SaleItemBatches)
-                .OrderByDescending(s => s.CreatedAt)
+                .Select(s => new
+                {
+                    s.CreatedAt,
+                    s.TotalAmount,
+                    s.PaymentMethod,
+                    Cost = s.SaleItems.SelectMany(i => i.SaleItemBatches)
+                        .Sum(b => (decimal?)(b.Quantity * b.UnitCost)) ?? 0m
+                })
                 .ToListAsync();
 
             var days = sales
@@ -142,12 +157,10 @@ namespace KantinOtomasyon.API.Controllers
                 .Select(g =>
                 {
                     var revenue = g.Sum(s => s.TotalAmount);
-                    var cost = g.SelectMany(s => s.SaleItems)
-                        .SelectMany(i => i.SaleItemBatches)
-                        .Sum(b => b.Quantity * b.UnitCost);
+                    var cost = g.Sum(s => s.Cost);
                     return new
                     {
-                        Date = g.Key,
+                        Date = FormatDay(g.Key),
                         SaleCount = g.Count(),
                         Revenue = revenue,
                         NetProfit = revenue - cost,
@@ -178,7 +191,7 @@ namespace KantinOtomasyon.API.Controllers
             {
                 Message = $"{localDay:dd.MM.yyyy} günü {label} satışlar sıfırlandı ({deleted} adet); stok iade edildi.",
                 Deleted = deleted,
-                Date = localDay
+                Date = FormatDay(localDay)
             });
         }
 

@@ -34,10 +34,11 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Kategori</label>
-                        <div class="input-group input-group-lg">
-                            <select id="categoryId" class="form-select"></select>
-                            <input type="text" id="categoryNew" class="form-control" placeholder="Yeni kategori (opsiyonel)" />
-                        </div>
+                        <select id="categoryId" class="form-select form-select-lg mb-2">
+                            <option value="1">Genel</option>
+                        </select>
+                        <input type="text" id="categoryNew" class="form-control" placeholder="Yeni kategori (opsiyonel) — yazarsan bu kullanılır" />
+                        <div class="form-text" id="categoryHint">Listeden seç veya yeni ad yaz</div>
                     </div>
                     <div class="col-12">
                         <label class="form-label">Tedarikçi <span class="text-danger">*</span></label>
@@ -81,6 +82,16 @@
 </div>
 
 @section Scripts {
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="~/lib/html5-qrcode/html5-qrcode.min.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
+            onerror="console.warn('CDN html5-qrcode yuklenemedi')"></script>
+    <script>
+      (function () {
+        if (!window.Html5Qrcode && window.__Html5QrcodeLibrary__) {
+          window.Html5Qrcode = window.__Html5QrcodeLibrary__.Html5Qrcode;
+        }
+      })();
+    </script>
+    <script src="~/js/camera.js" asp-append-version="true"></script>
     <script src="~/js/malkabul.js" asp-append-version="true"></script>
 }

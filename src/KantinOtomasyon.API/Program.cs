@@ -27,8 +27,10 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
+// SQLite yolunu ContentRoot'a sabitle (cwd farkinda bos DB acilmasin)
+var dbPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "KantinDb.db"));
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite($"Data Source={dbPath}"));
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

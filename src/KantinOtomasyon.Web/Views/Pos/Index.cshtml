@@ -55,14 +55,27 @@
 
                 <button type="button" id="btnStartCam" class="btn btn-outline-dark w-100 mb-2">Kamerayı aç</button>
                 <button type="button" id="btnStopCam" class="btn btn-outline-secondary w-100 mb-2 d-none">Kamerayı kapat</button>
-                <div id="reader" class="rounded border bg-dark-subtle" style="min-height:0;overflow:hidden;"></div>
-                <div class="form-text" id="scanStatus"></div>
+                <div id="reader" class="rounded border bg-dark-subtle w-100" style="min-height:0;overflow:hidden;"></div>
+                <div class="form-text fw-semibold" id="scanStatus"></div>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="~/lib/html5-qrcode/html5-qrcode.min.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
+            onerror="console.warn('CDN html5-qrcode yuklenemedi')"></script>
+    <script>
+      (function () {
+        if (!window.Html5Qrcode && window.__Html5QrcodeLibrary__) {
+          window.Html5Qrcode = window.__Html5QrcodeLibrary__.Html5Qrcode;
+        }
+        if (!window.Html5Qrcode) {
+          console.error('Html5Qrcode yok');
+        }
+      })();
+    </script>
+    <script src="~/js/camera.js" asp-append-version="true"></script>
     <script src="~/js/pos.js" asp-append-version="true"></script>
 }

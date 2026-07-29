@@ -1,9 +1,5 @@
 (function () {
   let selectedProduct = null;
-  let lastScan = "";
-  let lastScanAt = 0;
-  let html5QrCode = null;
-  let camRunning = false;
 
   function money(n) { return (Number(n) || 0).toFixed(2) + " TL"; }
 
@@ -29,14 +25,27 @@
   }
 
   async function loadCategories(selectId) {
+    const sel = document.getElementById("categoryId");
+    const hint = document.getElementById("categoryHint");
+    if (!sel) return;
     try {
       const cats = await KantinApi.get("/Categories");
-      const sel = document.getElementById("categoryId");
-      if (!sel) return;
-      sel.innerHTML = cats.map(c =>
-        `<option value="${c.id}" ${String(c.id) === String(selectId || cats[0]?.id) ? "selected" : ""}>${c.name}</option>`
-      ).join("") || `<option value="1">Genel</option>`;
-    } catch { /* ignore */ }
+      const list = Array.isArray(cats) ? cats : [];
+      if (!list.length) {
+        sel.innerHTML = `<option value="1">Genel</option>`;
+        if (hint) hint.textContent = "Kategori yok — Genel kullanılıyor";
+        return;
+      }
+      const prefer = selectId || list[0].id;
+      sel.innerHTML = list.map(c =>
+        `<option value="${c.id}" ${String(c.id) === String(prefer) ? "selected" : ""}>${c.name}</option>`
+      ).join("");
+      if (hint) hint.textContent = "Listeden seç veya aşağıya yeni kategori yaz";
+    } catch (err) {
+      sel.innerHTML = `<option value="1">Genel</option>`;
+      if (hint) hint.textContent = "Kategoriler yüklenemedi — Genel kullanılıyor";
+      console.warn(err);
+    }
   }
 
   async function resolveCategoryId() {
@@ -113,55 +122,26 @@
     }
   }
 
-  async function startCamera() {
-    if (camRunning) return;
-    const status = document.getElementById("camStatus");
-    const box = document.getElementById("intakeReader");
-    box.style.minHeight = "240px";
-
-    if (typeof Html5Qrcode === "undefined") {
-      status.textContent = "Kamera kütüphanesi yüklenemedi (internet gerekli).";
-      return;
-    }
-
-    try {
-      html5QrCode = new Html5Qrcode("intakeReader");
-      await html5QrCode.start(
-        { facingMode: "user" },
-        { fps: 10, qrbox: { width: 250, height: 150 } },
-        (text) => {
-          const now = Date.now();
-          if (text === lastScan && now - lastScanAt < 1800) return;
-          lastScan = text;
-          lastScanAt = now;
-          selectByCode(text).catch(err => alert(err.message));
-        },
-        () => {}
-      );
-      camRunning = true;
-      document.getElementById("btnStartCam").classList.add("d-none");
-      document.getElementById("btnStopCam").classList.remove("d-none");
-      status.textContent = "Kamera açık — barkodu tut";
-    } catch (err) {
-      console.error(err);
-      status.textContent = "Kamera açılamadı: " + (err?.message || err) + " (HTTPS veya localhost gerekir; izni ver)";
-      box.style.minHeight = "0";
-    }
+  if (!window.KantinCamera) {
+    const st = document.getElementById("camStatus");
+    if (st) st.textContent = "Kamera scripti yuklenemedi. Ctrl+F5 yap.";
+    document.getElementById("btnStartCam")?.addEventListener("click", () => {
+      alert("Kamera hazir degil. Ctrl+F5 ile yenile.\nAdres: https://127.0.0.1:7159/MalKabul");
+    });
+  } else {
+    KantinCamera.create({
+      elementId: "intakeReader",
+      statusEl: document.getElementById("camStatus"),
+      boxEl: document.getElementById("intakeReader"),
+      startBtn: document.getElementById("btnStartCam"),
+      stopBtn: document.getElementById("btnStopCam"),
+      debounceMs: 1800,
+      onScan: (text) => {
+        selectByCode(text).catch(err => alert(err.message));
+      }
+    });
   }
 
-  async function stopCamera() {
-    if (!html5QrCode || !camRunning) return;
-    try { await html5QrCode.stop(); await html5QrCode.clear(); } catch { /* ignore */ }
-    camRunning = false;
-    html5QrCode = null;
-    document.getElementById("intakeReader").style.minHeight = "0";
-    document.getElementById("btnStartCam").classList.remove("d-none");
-    document.getElementById("btnStopCam").classList.add("d-none");
-    document.getElementById("camStatus").textContent = "";
-  }
-
-  document.getElementById("btnStartCam").addEventListener("click", () => startCamera());
-  document.getElementById("btnStopCam").addEventListener("click", () => stopCamera());
   document.getElementById("btnFindProduct").addEventListener("click", () => {
     const v = document.getElementById("barcodeInput").value;
     if (v) selectByCode(v).catch(err => alert(err.message));

@@ -29,7 +29,7 @@
     const body = document.getElementById("productsBody");
     body.innerHTML = "";
     if (!products.length) {
-      body.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Ürün yok</td></tr>`;
+      body.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Ürün yok</td></tr>`;
       return;
     }
     products.forEach(p => {

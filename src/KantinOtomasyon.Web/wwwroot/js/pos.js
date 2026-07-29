@@ -1,10 +1,6 @@
 (function () {
   const cart = [];
   let productsById = {};
-  let lastScan = "";
-  let lastScanAt = 0;
-  let html5QrCode = null;
-  let camRunning = false;
 
   const beep = (() => {
     let ctx;
@@ -161,48 +157,28 @@
   document.getElementById("btnCash").addEventListener("click", () => completeSale(0));
   document.getElementById("btnCard").addEventListener("click", () => completeSale(1));
 
-  async function startCamera() {
-    if (camRunning) return;
-    const box = document.getElementById("reader");
-    box.style.minHeight = "240px";
-    try {
-      html5QrCode = new Html5Qrcode("reader");
-      await html5QrCode.start(
-        { facingMode: "user" },
-        { fps: 10, qrbox: { width: 250, height: 150 } },
-        (text) => {
-          const now = Date.now();
-          if (text === lastScan && now - lastScanAt < 1500) return;
-          lastScan = text;
-          lastScanAt = now;
-          beep();
-          addByCode(text);
-        },
-        () => {}
-      );
-      camRunning = true;
-      document.getElementById("btnStartCam").classList.add("d-none");
-      document.getElementById("btnStopCam").classList.remove("d-none");
-      document.getElementById("scanStatus").textContent = "Kamera açık";
-    } catch (err) {
-      document.getElementById("scanStatus").textContent = "Kamera açılamadı: " + (err?.message || err);
-      box.style.minHeight = "0";
-    }
-  }
+  const beepScan = () => { try { beep(); } catch { /* ignore */ } };
 
-  async function stopCamera() {
-    if (!html5QrCode || !camRunning) return;
-    try { await html5QrCode.stop(); await html5QrCode.clear(); } catch { /* ignore */ }
-    camRunning = false;
-    html5QrCode = null;
-    document.getElementById("reader").style.minHeight = "0";
-    document.getElementById("btnStartCam").classList.remove("d-none");
-    document.getElementById("btnStopCam").classList.add("d-none");
-    document.getElementById("scanStatus").textContent = "";
+  if (!window.KantinCamera) {
+    const st = document.getElementById("scanStatus");
+    if (st) st.textContent = "Kamera scripti yuklenemedi. Ctrl+F5 yap veya Baslat'i bekle.";
+    document.getElementById("btnStartCam")?.addEventListener("click", () => {
+      alert("Kamera hazir degil. Sayfayi Ctrl+F5 ile yenile.\nAdres: https://127.0.0.1:7159/Pos");
+    });
+  } else {
+    KantinCamera.create({
+      elementId: "reader",
+      statusEl: document.getElementById("scanStatus"),
+      boxEl: document.getElementById("reader"),
+      startBtn: document.getElementById("btnStartCam"),
+      stopBtn: document.getElementById("btnStopCam"),
+      debounceMs: 1500,
+      onScan: (text) => {
+        beepScan();
+        addByCode(text).catch(err => alert(err.message));
+      }
+    });
   }
-
-  document.getElementById("btnStartCam").addEventListener("click", () => startCamera());
-  document.getElementById("btnStopCam").addEventListener("click", () => stopCamera());
 
   // Ürün önbelleği (hızlı buton yok)
   KantinApi.get("/Products").then(products => {

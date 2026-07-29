@@ -1,5 +1,15 @@
 @{
     ViewData["Title"] = "Özet";
+    TimeZoneInfo tz;
+    try { tz = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time"); }
+    catch {
+        try { tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"); }
+        catch { tz = TimeZoneInfo.Local; }
+    }
+    var todayLocal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz).Date;
+    var todayIso = todayLocal.ToString("yyyy-MM-dd");
+    var todayTr = todayLocal.ToString("dd.MM.yyyy");
+    var todayLong = todayLocal.ToString("dddd, d MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"));
 }
 
 <style>
@@ -8,6 +18,20 @@
     color: #fff;
     border-radius: 1rem;
     padding: 1.25rem 1.5rem;
+  }
+  .ozet-today-badge {
+    display: inline-block;
+    background: #fff;
+    color: #111;
+    font-weight: 700;
+    font-size: 1.15rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ozet-search .form-control {
+    color: #212529 !important;
+    background: #fff !important;
   }
   .kpi-card {
     border: 0;
@@ -26,20 +50,27 @@
   .day-item.active .text-muted { color: rgba(255,255,255,.75) !important; }
 </style>
 
-<div class="ozet-hero mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+<div class="ozet-hero mb-4" data-today-iso="@todayIso" data-today-tr="@todayTr">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
         <div>
-            <div class="small opacity-75">Günlük kasa özeti — her gün ayrı tutulur</div>
-            <h4 class="mb-1 fw-bold" id="ozetDate">—</h4>
-            <div class="small opacity-75" id="ozetSub">Ciro, kazanç ve ödeme kırılımı</div>
+            <div class="small opacity-75 mb-1">Bugün</div>
+            <div class="ozet-today-badge mb-2" id="ozetTodayBadge">@todayTr</div>
+            <h4 class="mb-1 fw-bold" id="ozetTitle">@todayLong</h4>
+            <div class="small opacity-75" id="ozetSub">0 satış · nakit 0 · kart 0</div>
         </div>
-        <button type="button" class="btn btn-light btn-sm" id="btnRefresh">Yenile</button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-warning btn-sm" id="btnToday">Bugüne dön</button>
+            <button type="button" class="btn btn-light btn-sm" id="btnRefresh">Yenile</button>
+        </div>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnPrevDay">←</button>
-        <input type="date" id="dayPicker" class="form-control form-control-sm" style="max-width:11rem;" />
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnNextDay">→</button>
-        <button type="button" class="btn btn-warning btn-sm" id="btnToday">Bugün</button>
+
+    <div class="ozet-search">
+        <label class="form-label small opacity-75 mb-1">Geçmiş gün ara (gg.aa.yyyy)</label>
+        <div class="input-group">
+            <input type="text" id="daySearch" class="form-control" placeholder="Örn: 28.07.2026" inputmode="numeric" autocomplete="off" />
+            <button type="button" class="btn btn-light" id="btnDaySearch">Getir</button>
+        </div>
+        <div class="small opacity-75 mt-1" id="ozetSelectedHint">Gösterilen: @todayTr</div>
     </div>
 </div>
 
@@ -47,7 +78,12 @@
     <div class="col-12 col-lg-4 order-2 order-lg-1">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white fw-semibold">Geçmiş günler</div>
-            <div class="list-group list-group-flush" id="daysList" style="max-height:28rem;overflow:auto;"></div>
+            <div class="list-group list-group-flush" id="daysList" style="max-height:28rem;overflow:auto;">
+                <button type="button" class="list-group-item list-group-item-action day-item text-start active" data-date="@todayIso">
+                    <div class="fw-semibold">@todayTr · bugün</div>
+                    <div class="small text-muted">Bugünün özeti</div>
+                </button>
+            </div>
         </div>
     </div>
     <div class="col-12 col-lg-8 order-1 order-lg-2">
@@ -56,7 +92,7 @@
                 <div class="card kpi-card">
                     <div class="card-body">
                         <div class="kpi-label">Ciro</div>
-                        <div class="kpi-value" id="kpiRevenue">—</div>
+                        <div class="kpi-value" id="kpiRevenue">0,00 TL</div>
                         <div class="kpi-meta" id="kpiSaleCount">0 satış</div>
                         <button type="button" class="btn btn-outline-danger btn-sm mt-3" id="btnResetToday">Ciroyu sıfırla</button>
                     </div>
@@ -66,8 +102,8 @@
                 <div class="card kpi-card kpi-profit">
                     <div class="card-body">
                         <div class="kpi-label">Net kazanç</div>
-                        <div class="kpi-value" id="kpiProfit">—</div>
-                        <div class="kpi-meta" id="kpiMargin">Marj —</div>
+                        <div class="kpi-value" id="kpiProfit">0,00 TL</div>
+                        <div class="kpi-meta" id="kpiMargin">Marj %0.0</div>
                         <button type="button" class="btn btn-outline-danger btn-sm mt-3" id="btnResetProfit">Kazancı sıfırla</button>
                     </div>
                 </div>
@@ -76,8 +112,8 @@
                 <div class="card kpi-card kpi-cost">
                     <div class="card-body">
                         <div class="kpi-label">Maliyet (FIFO)</div>
-                        <div class="kpi-value" id="kpiCost">—</div>
-                        <div class="kpi-meta" id="kpiAvg">Ort. sepet —</div>
+                        <div class="kpi-value" id="kpiCost">0,00 TL</div>
+                        <div class="kpi-meta" id="kpiAvg">Ort. sepet 0,00 TL</div>
                         <button type="button" class="btn btn-outline-danger btn-sm mt-3" id="btnResetCost">Maliyeti sıfırla</button>
                     </div>
                 </div>
@@ -87,7 +123,7 @@
                     <div class="card-body d-flex flex-wrap justify-content-between align-items-end gap-2">
                         <div>
                             <div class="kpi-label">Nakit</div>
-                            <div class="kpi-value" id="kpiCash">—</div>
+                            <div class="kpi-value" id="kpiCash">0,00 TL</div>
                             <div class="kpi-meta" id="kpiCashCount">0 işlem</div>
                         </div>
                         <button type="button" class="btn btn-outline-danger btn-sm" id="btnResetCash">Nakiti sıfırla</button>
@@ -99,7 +135,7 @@
                     <div class="card-body d-flex flex-wrap justify-content-between align-items-end gap-2">
                         <div>
                             <div class="kpi-label">Kart</div>
-                            <div class="kpi-value" id="kpiCard">—</div>
+                            <div class="kpi-value" id="kpiCard">0,00 TL</div>
                             <div class="kpi-meta" id="kpiCardCount">0 işlem</div>
                         </div>
                         <button type="button" class="btn btn-outline-danger btn-sm" id="btnResetCard">Kartı sıfırla</button>
@@ -107,18 +143,22 @@
                 </div>
             </div>
         </div>
-        <p class="text-muted small mb-3">Satışlar güne göre saklanır. Tarih seçerek geçmiş kazanca bak. Sıfırlama seçili günün satışını siler ve <strong>stoku iade eder</strong>. Alış geçmişi etkilenmez.</p>
+        <p class="text-muted small mb-3">Soldan güne tıkla veya yukarıya tarih yaz. Sıfırlama seçili günün satışını siler ve stoku iade eder.</p>
         <div class="row g-3">
             <div class="col-12 col-md-6">
                 <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white fw-semibold text-danger">SKT’si yaklaşan</div>
-                    <ul class="list-group list-group-flush" id="expiringList"></ul>
+                    <div class="card-header bg-white fw-semibold text-danger">SKT'si yaklaşan</div>
+                    <ul class="list-group list-group-flush" id="expiringList">
+                        <li class="list-group-item text-muted">—</li>
+                    </ul>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white fw-semibold">Düşük stok (&lt; 5)</div>
-                    <ul class="list-group list-group-flush" id="lowStockList"></ul>
+                    <ul class="list-group list-group-flush" id="lowStockList">
+                        <li class="list-group-item text-muted">—</li>
+                    </ul>
                 </div>
             </div>
         </div>
