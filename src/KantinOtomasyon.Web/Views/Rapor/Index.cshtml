@@ -9,88 +9,71 @@
     var todayLocal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz).Date;
     var todayIso = todayLocal.ToString("yyyy-MM-dd");
     var todayTr = todayLocal.ToString("dd.MM.yyyy");
-    var monthTr = todayLocal.ToString("MM.yyyy");
-    var yearTr = todayLocal.ToString("yyyy");
 }
 
-<div data-today-iso="@todayIso" data-today-tr="@todayTr" data-month-tr="@monthTr" data-year-tr="@yearTr">
+<style>
+  .rapor-box { background:#fff; border-radius:.75rem; box-shadow:0 .25rem .75rem rgba(15,61,46,.07); overflow:hidden; }
+  .rapor-box table { margin:0; }
+  .rapor-box thead th { background:#1f2937; color:#fff; font-size:.85rem; }
+  .rapor-box td, .rapor-box th { vertical-align:middle; padding:.65rem 1rem; }
+  .rapor-radio label { cursor:pointer; display:block; margin:0; }
+  .rapor-radio tr:hover { background:#f8fafc; }
+  .rapor-radio input { margin-right:.5rem; }
+</style>
 
-    @* Adım 1: şablon kutucukları *@
-    <div id="stepTemplates">
-        <h4 class="mb-1">Raporlar</h4>
-        <p class="text-muted small mb-3">Bir şablona tıkla → parametreleri gir → raporu oluştur</p>
-        <div class="row g-3" id="templateGrid">
-            <div class="col-12 col-md-6 col-xl-4">
-                <button type="button" class="btn btn-light w-100 report-tile p-3" data-template="product-day">
-                    <div class="tile-title">Ürün — günlük</div>
-                    <div class="tile-desc mt-2">Satışa hazır, stoğa eklenen, satılan adet / TL (bir gün)</div>
-                    <div class="small text-primary mt-3">Parametre: tarih</div>
-                </button>
-            </div>
-            <div class="col-12 col-md-6 col-xl-4">
-                <button type="button" class="btn btn-light w-100 report-tile p-3" data-template="product-month">
-                    <div class="tile-title">Ürün — aylık</div>
-                    <div class="tile-desc mt-2">Aynı ürün kırılımı, seçilen ay için</div>
-                    <div class="small text-primary mt-3">Parametre: ay / yıl</div>
-                </button>
-            </div>
-            <div class="col-12 col-md-6 col-xl-4">
-                <button type="button" class="btn btn-light w-100 report-tile p-3" data-template="product-year">
-                    <div class="tile-title">Ürün — yıllık</div>
-                    <div class="tile-desc mt-2">Aynı ürün kırılımı, seçilen yıl için</div>
-                    <div class="small text-primary mt-3">Parametre: yıl</div>
-                </button>
-            </div>
-            <div class="col-12 col-md-6 col-xl-4">
-                <button type="button" class="btn btn-light w-100 report-tile p-3" data-template="product-pool">
-                    <div class="tile-title">Ürün — fiyat havuzu</div>
-                    <div class="tile-desc mt-2">Günlük ürün raporu, isteğe bağlı havuz filtresi</div>
-                    <div class="small text-primary mt-3">Parametre: tarih + havuz</div>
-                </button>
-            </div>
+<div data-today-iso="@todayIso" data-today-tr="@todayTr">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h4 class="mb-1">Raporlar</h4>
+            <div class="text-muted small">Radio ile rapor tipini seç → parametreleri doldur → oluştur</div>
         </div>
     </div>
 
-    @* Adım 2: parametreler *@
-    <div id="stepParams" class="d-none">
-        <button type="button" class="btn btn-link btn-sm px-0 mb-2" id="btnBackTemplates">← Şablonlara dön</button>
-        <h4 class="mb-1" id="paramTitle">Parametreler</h4>
-        <p class="text-muted small mb-3" id="paramDesc"></p>
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <div class="row g-3" id="paramFields"></div>
-                <button type="button" class="btn btn-dark btn-lg mt-3" id="btnRunReport">Raporu oluştur</button>
-            </div>
-        </div>
-    </div>
-
-    @* Adım 3: sonuç *@
-    <div id="stepResult" class="d-none">
-        <button type="button" class="btn btn-link btn-sm px-0 mb-2" id="btnBackParams">← Parametreleri değiştir</button>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h4 class="mb-0" id="resultTitle">Sonuç</h4>
-            <span class="text-muted small" id="reportLabel"></span>
-        </div>
-        <div class="card border-0 shadow-sm">
-            <div class="table-responsive">
-                <table class="table table-sm table-hover mb-0 align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Ürün</th>
-                            <th>Havuz</th>
-                            <th>Satışa hazır</th>
-                            <th>Stoğa eklenen</th>
-                            <th>Satılan adet</th>
-                            <th>Satılan TL</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportBody">
-                        <tr><td colspan="6" class="text-center text-muted py-4">—</td></tr>
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="fw-semibold mb-2">1) Ne raporu?</div>
+            <div class="rapor-box rapor-radio mb-3">
+                <table class="table table-bordered mb-0">
+                    <thead><tr><th>Rapor tipi</th></tr></thead>
+                    <tbody>
+                        <tr><td><label><input type="radio" name="reportType" value="sales" checked /> Satış</label></td></tr>
+                        <tr><td><label><input type="radio" name="reportType" value="products" /> Ürün (stok / satış)</label></td></tr>
+                        <tr><td><label><input type="radio" name="reportType" value="stock" /> Güncel stok</label></td></tr>
+                        <tr><td><label><input type="radio" name="reportType" value="suppliers" /> Tedarikçi / alış</label></td></tr>
+                        <tr><td><label><input type="radio" name="reportType" value="customers" /> Müşteri / veresiye</label></td></tr>
+                        <tr><td><label><input type="radio" name="reportType" value="expenses" /> Harcama</label></td></tr>
                     </tbody>
                 </table>
             </div>
+            <div class="small text-muted" id="typeHint"></div>
         </div>
-        <button type="button" class="btn btn-outline-dark mt-3" id="btnNewReport">Yeni rapor seç</button>
+
+        <div class="col-12 col-lg-8">
+            <div class="fw-semibold mb-2">2) Parametreler</div>
+            <div class="rapor-box mb-3">
+                <table class="table table-bordered mb-0">
+                    <thead><tr><th style="width:40%">Alan</th><th>Değer</th></tr></thead>
+                    <tbody id="paramBody"></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-dark btn-lg" id="btnRunReport">Raporu oluştur</button>
+        </div>
+    </div>
+
+    <div id="resultPanel" class="mt-4 d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h5 class="mb-0" id="resultTitle">Sonuç</h5>
+            <span class="text-muted small" id="reportLabel"></span>
+        </div>
+        <div class="small text-muted mb-2" id="resultSummary"></div>
+        <div class="rapor-box">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover mb-0 align-middle">
+                    <thead id="resultHead"></thead>
+                    <tbody id="reportBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 

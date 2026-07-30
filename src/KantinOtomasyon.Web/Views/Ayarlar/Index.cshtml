@@ -2,72 +2,104 @@
     ViewData["Title"] = "Ayarlar";
 }
 
-<div class="row justify-content-center g-4">
-    <div class="col-12 col-lg-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h5 class="mb-3">Fiyat çarpanı</h5>
-                <p class="text-muted small">Mal girişinde önerilen satış = birim maliyet × bu sayı (sonra yuvarlanır). Giriş ekranında da ince ayar yapılabilir.</p>
-                <div class="row g-2 align-items-end">
-                    <div class="col-6">
-                        <label class="form-label" for="defaultMarkup">Varsayılan çarpan</label>
-                        <div class="input-group">
+<style>
+  .ayar-box { background:#fff; border-radius:.75rem; box-shadow:0 .25rem .75rem rgba(15,61,46,.07); overflow:hidden; height:100%; }
+  .ayar-box > .ayar-head { background:#1f2937; color:#fff; font-weight:600; font-size:.9rem; padding:.65rem 1rem; }
+  .ayar-box .table { margin:0; }
+  .ayar-box thead th { background:#374151; color:#fff; font-size:.8rem; }
+  .ayar-box td, .ayar-box th { vertical-align:middle; padding:.65rem 1rem; font-size:.9rem; }
+  .ayar-equal { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:stretch; }
+  @@media (max-width: 991.98px) { .ayar-equal { grid-template-columns:1fr; } }
+  .ayar-opening-mini {
+    margin-top:1rem; padding:.5rem .85rem; background:#f8fafc; border:1px dashed #cbd5e1;
+    border-radius:.5rem; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem;
+    font-size:.8rem; color:#64748b;
+  }
+  .ayar-opening-mini label { margin:0; font-weight:600; color:#475569; }
+  .ayar-opening-mini input { width:7rem; }
+</style>
+
+<div class="mb-3">
+    <h4 class="mb-1">Ayarlar</h4>
+    <div class="text-muted small">Çarpan · Fiyat havuzları · (gerekirse) başlangıç kasa</div>
+</div>
+
+<div class="ayar-equal mb-2">
+    <div class="ayar-box">
+        <div class="ayar-head">Fiyat çarpanı</div>
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr><th style="width:40%">Alan</th><th>Değer</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Varsayılan çarpan</th>
+                    <td>
+                        <div class="input-group input-group-sm" style="max-width:12rem;">
                             <span class="input-group-text">×</span>
-                            <input type="number" id="defaultMarkup" class="form-control form-control-lg" min="0.1" step="0.1" value="1.5" />
+                            <input type="number" id="defaultMarkup" class="form-control" min="0.1" step="0.1" value="1.5" />
                         </div>
-                    </div>
-                    <div class="col-6">
-                        <button type="button" id="btnSaveMarkup" class="btn btn-success btn-lg w-100">Kaydet</button>
-                    </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Durum</th>
+                    <td class="small text-muted" id="markupHint">—</td>
+                </tr>
+                <tr>
+                    <th></th>
+                    <td><button type="button" id="btnSaveMarkup" class="btn btn-success btn-sm">Kaydet</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="px-3 py-2 small text-muted border-top">Mal girişinde önerilen satış = maliyet × çarpan.</div>
+    </div>
+
+    <div class="ayar-box">
+        <div class="ayar-head">Fiyat havuzları (ürün cinsi)</div>
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th>Ad</th>
+                    <th>Taban</th>
+                    <th>Sepet</th>
+                    <th>Durum</th>
+                    <th style="width:5rem;"></th>
+                </tr>
+            </thead>
+            <tbody id="poolBody">
+                <tr><td colspan="5" class="text-muted text-center py-3">Yükleniyor…</td></tr>
+            </tbody>
+        </table>
+        <div class="px-3 py-2 border-top">
+            <div class="row g-2 align-items-end">
+                <div class="col-4">
+                    <label class="form-label small mb-0">Ad</label>
+                    <input type="text" id="poolName" class="form-control form-control-sm" placeholder="10 TL katları" />
                 </div>
-                <div class="form-text mt-2" id="markupHint"></div>
+                <div class="col-3">
+                    <label class="form-label small mb-0">Taban</label>
+                    <input type="number" id="poolBase" class="form-control form-control-sm" min="0.01" step="0.01" placeholder="10" />
+                </div>
+                <div class="col-3">
+                    <label class="form-label small mb-0">Sepet</label>
+                    <input type="number" id="poolBaskets" class="form-control form-control-sm" min="1" step="1" value="5" />
+                </div>
+                <div class="col-2">
+                    <button type="button" id="btnAddPool" class="btn btn-dark btn-sm w-100">Ekle</button>
+                </div>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="col-12 col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h5 class="mb-3">Fiyat havuzları (ürün cinsi)</h5>
-                <p class="text-muted small">Örn: “10 TL ve katları” → taban 10, sepet 5. Ürünler Giriş/Stok’ta bu havuza bağlanır.</p>
-
-                <div class="row g-2 mb-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Ad</label>
-                        <input type="text" id="poolName" class="form-control" placeholder="10 TL katları" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Taban fiyat (TL)</label>
-                        <input type="number" id="poolBase" class="form-control" min="0.01" step="0.01" placeholder="10" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Sepet sayısı</label>
-                        <input type="number" id="poolBaskets" class="form-control" min="1" step="1" value="5" />
-                    </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="button" id="btnAddPool" class="btn btn-dark w-100">Ekle</button>
-                    </div>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>Ad</th>
-                                <th>Taban</th>
-                                <th>Sepet</th>
-                                <th>Durum</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="poolBody">
-                            <tr><td colspan="5" class="text-muted text-center py-3">Yükleniyor…</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<div class="ayar-opening-mini">
+    <label for="openingCash">Başlangıç kasa</label>
+    <div class="input-group input-group-sm" style="width:auto;">
+        <input type="number" id="openingCash" class="form-control" min="0" step="0.01" value="0" />
+        <span class="input-group-text">TL</span>
     </div>
+    <button type="button" id="btnSaveOpening" class="btn btn-outline-secondary btn-sm">Kaydet</button>
+    <span id="openingHint" class="small"></span>
 </div>
 
 @section Scripts {

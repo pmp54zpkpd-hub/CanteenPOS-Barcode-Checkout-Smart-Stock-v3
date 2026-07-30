@@ -45,6 +45,7 @@ namespace KantinOtomasyon.Infrastructure.Context
                 {
                     Id = 1,
                     DefaultMarkup = 1.5m,
+                    OpeningCash = 0m,
                     CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                 }
             );

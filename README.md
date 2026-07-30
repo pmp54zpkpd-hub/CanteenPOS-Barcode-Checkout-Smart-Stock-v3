@@ -1,50 +1,87 @@
-# Canteen POS & Smart Stock Management — v2
+# Canteen POS & Smart Stock Management — v3
 
-![Version](https://img.shields.io/badge/Version-v2-blueviolet?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-v3-indigo?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Active-success?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 ![Stack](https://img.shields.io/badge/ASP.NET%20Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Database](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 
-**Canteen POS & Smart Stock Management v2** is a standalone, production-oriented Point of Sale and inventory platform for canteens, school kiosks, and small retail counters.
+**Canteen POS & Smart Stock Management v3** is the latest standalone edition of the canteen Point of Sale and inventory platform for school kiosks, canteens, and small retail counters.
 
-It is the **advanced successor** of the original project:
+It keeps the barcode-first checkout and FIFO stock engine that made earlier versions reliable, and focuses this release on **clearer cash-desk operations**, **settings-driven opening cash**, and **smarter reporting filters**.
 
-> **Previous version (v1):** [CanteenPOS-Barcode-Checkout-Smart-Stock](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock)
+### Version lineage
 
-v2 keeps the reliable barcode checkout, FIFO stock engine, recipes, and desktop launchers from v1, then extends the product into full daily operations: cash desk, expenses, pricing pools, richer goods receipt, and template-based reporting.
+| Version | Repository |
+|---------|------------|
+| **v1** (baseline) | [CanteenPOS-Barcode-Checkout-Smart-Stock](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock) |
+| **v2** (operations suite) | [CanteenPOS-Barcode-Checkout-Smart-Stock-v2](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock-v2) |
+| **v3** (this repo) | [CanteenPOS-Barcode-Checkout-Smart-Stock-v3](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock-v3) |
+
+Each major version is published as its **own public repository**, so older editions stay untouched for demos, CV portfolios, or production rollbacks.
 
 ---
 
-## Why v2 exists
+## What’s new in v3 (vs v2)
 
-| | **v1 (original repo)** | **v2 (this repo)** |
-|--|------------------------|--------------------|
-| Focus | Fast barcode POS + smart stock | POS **plus** cash, expenses, settings, reports |
-| Payments | Cash + card | Cash, Partners, Personnel, Student (prepaid) |
-| Goods receipt | Case total ÷ qty | Optional pack→units, discount, net cost, planned sales |
-| Cash day | — | Opening, bank, count vs calculated, net → next day |
-| Reports | Dashboard KPIs | Clickable report templates + parameters |
-| Settings | — | Default markup + price pools |
-| Relationship | Baseline / simpler edition | **Enhanced edition of v1** |
+v2 introduced the full day-to-day management suite (cash desk, expenses, settings, reports).  
+**v3 refines that suite** based on real manager feedback—without breaking the core POS / barcode / FIFO flow.
 
-Use **v1** if you only need checkout and stock.  
-Use **this v2 repo** if you need end-of-day cash, expenses, and manager-facing reports.
+| Area | **v2** | **v3 (this repo)** |
+|------|--------|--------------------|
+| Cash desk layout | Formula tables + separate **manual entry** panel | Compact single-screen layout: **Nakit + Veresiye** on the left, **Toplam satış** on the right; info tip beside Veresiye |
+| Opening cash | Editable on the Kasa page | Configured in **Settings (Ayarlar)**; shown read-only on Kasa |
+| Physical count | Manual-entry field + separate net-end row | Integrated into **Fiziki Kasa Sayımı** row (count + Save) |
+| Variance label | Could show the wrong shortage/overage side | Correct rule: **Count − Calculated** → short = **Eksik** (red), over = **Fazla** (green), match = **Eşit** (white text) |
+| Variance amount | Often status text only | Status **and** amount under Save / count, TL column aligned |
+| Net end-of-day row | Visible “Net gün sonu kasa” | Removed from UI (carry-forward still uses counted end when present) |
+| Reports | Product/stock could filter by price pool | **Ürün havuzu (price pool)** also available on **sales** reports |
+| Settings UI | Markup + pools | Same, plus a **minimal opening-cash** control (rarely used after first setup) |
+| Typography / TL | Mixed input-group TL badges | Uniform amount + **TL** column alignment across Nakit / Veresiye / Toplam |
+
+### Still unchanged from v2 (on purpose)
+
+- Barcode POS (scanner + camera)
+- FIFO batches, recipes, goods receipt pack mode
+- Payment methods: Cash / Partners / Personnel / Student
+- Expenses (Harcama)
+- Desktop launchers `Baslat.bat` / `Durdur.bat`
+
+---
+
+## How v3 compares to v1
+
+| | **v1** | **v3** |
+|--|--------|--------|
+| Goal | Fast barcode POS + smart stock | Full counter ops: POS + cash desk + expenses + reports + settings |
+| Payments | Cash + card | Cash + credit-style channels (partners / personnel / student) |
+| Cash desk | — | Manager-approved Kasa formulas and physical count workflow |
+| Expenses | — | Bank / Cash / Partners / Personnel |
+| Settings | — | Markup, price pools, opening cash |
+| Reports | Dashboard KPIs | Template/radio reports with date range, product, **and price-pool** filters |
+| Relationship | Original baseline | **Third-generation** product; use v1 only if you want the simplest POS |
+
+**Choose v1** for a minimal checkout + stock demo.  
+**Choose v2** if you want the first full operations suite.  
+**Choose v3** (this repo) for the polished cash-desk UX and corrected day-end logic.
 
 ---
 
 ## Highlights
 
 - **Barcode-first POS** — keyboard scanner or device camera (`html5-qrcode`)
-- **FIFO batches** with expiry (SKT) and purchase history by supplier
-- **Recipe products** — selling toast deducts cheese/bread automatically
-- **Optional pack conversion** on intake (e.g. 3 packs × 50 slices = 150 ready units)
+- **FIFO batches** with expiry (SKT) and supplier purchase history
+- **Recipe products** — selling a prepared item deducts ingredients automatically
+- **Optional pack → unit conversion** on goods receipt
 - **Purchase discounts** with automatic net cost
-- **Configurable sell markup** (Settings) with rounding rules
-- **Price pools** to group products by price bands / basket counts
-- **Cash desk (Kasa)** with counted vs calculated end-of-day and carry-forward opening
+- **Configurable sell markup** and **price pools**
+- **Cash desk (Kasa)** redesigned for one viewport:
+  - Opening cash from Settings
+  - Bank deposit + cash expenses in the Nakit formula
+  - **Fiziki Kasa Sayımı** with Save, Eksik / Fazla / Eşit + amount
+  - Veresiye (non-cash sales) and Toplam satış side by side
 - **Expenses** by Bank / Cash / Partners / Personnel
-- **Report gallery** — pick a template → enter parameters → generate the table
+- **Reports** with date range, payment, product, and **ürün havuzu** filters
 - **One-click Windows launch** — `Baslat.bat` / `Durdur.bat`
 
 ---
@@ -52,45 +89,52 @@ Use **this v2 repo** if you need end-of-day cash, expenses, and manager-facing r
 ## Feature guide
 
 ### 1. Sales (POS)
-- Scan or type barcode → product + price enter the cart
-- Adjust quantity, see change for cash tender
+- Scan or type barcode → product and price enter the cart
+- Adjust quantity; cash tender shows change
 - Payment buttons:
   - **Cash** — increases drawer cash
-  - **Partners / Personnel / Student** — require a short note; sale & stock are recorded, **drawer cash does not increase** (student = prepaid)
+  - **Partners / Personnel / Student** — require a short note; sale and stock are recorded, **drawer cash does not increase** (student = prepaid)
 
 ### 2. Goods receipt (Giriş)
-- Default simple flow: supplier, total purchase, ready quantity, optional discount
-- Optional **pack / slice mode** when items are bought as packs and sold as units
-- Suggested sell price from unit cost × markup
+- Simple flow: supplier, purchase total, ready quantity, optional discount
+- Optional pack / slice mode when buying packs and selling units
+- Suggested sell price = unit cost × markup (from Settings)
 - SKT, gramaj, category, optional price pool
 
 ### 3. Stock
 - Products, batch list, summary
-- Inline **sell price** edit
+- Inline sell-price edit
 - Filter by price pool
-- Manual stock adjust / archive
+- Manual adjust / archive
 
 ### 4. Cash desk & expenses
-- **Harcama:** log expense type + amount + day
-- **Kasa:** opening, bank deposit, calculated end, counted end, status (balanced / over / short)
-- Net end-of-day becomes the **next day’s opening** when that day is first opened
+- **Harcama:** expense type + amount + day
+- **Kasa formulas (Nakit):**
+  - Opening (from Settings / previous counted day) + Cash sales − Bank deposit − Cash expenses = **Calculated end**
+  - Physical count entered on **Fiziki Kasa Sayımı**
+  - Variance = **Count − Calculated** → Eksik / Fazla / Eşit (+ amount)
+- **Veresiye:** Partners + Personnel + Student sales (do not add to drawer)
+- **Toplam satış:** Cash sales + Veresiye
+- Counted end (when saved) becomes the opening for the **next** day when that day is first created
 
 ### 5. Reports
-Template cards, for example:
-- Product stock & sales — day / month / year
-- Product report filtered by price pool  
+Radio-style report types, for example:
+- Sales (with payment, product, **price pool**)
+- Products / current stock (product + pool)
+- Suppliers, customers (veresiye), expenses  
 
-Flow: choose template → fill parameters → **Generate report**.
+Flow: choose type → fill parameters → **Generate report**.
 
-### 6. Settings
-- Default price multiplier used on goods receipt
-- CRUD for price pools (base price + basket count)
+### 6. Settings (Ayarlar)
+- Default markup for goods-receipt suggestions
+- Price pools (base price + basket count)
+- **Opening cash** — compact control; saving also updates today’s cash-day opening when present
 
 ### 7. Dashboard (Özet)
 - Day search, revenue / cost / profit
-- Cash vs other payment breakdown
+- Payment breakdown
 - Expiry & low-stock alerts
-- Day reset with stock restore (as in v1)
+- Day reset with stock restore (as in earlier versions)
 
 ---
 
@@ -110,7 +154,7 @@ KantinOtomasyon.slnx
 | Web (HTTP) | `http://127.0.0.1:5011` |
 | Web (HTTPS, camera) | `https://127.0.0.1:7159` |
 
-Database: **SQLite** (created locally; `*.db` is gitignored).  
+Database: **SQLite** (local file; `*.db` is gitignored).  
 EF migrations run on API startup (`Database.Migrate()`).
 
 ---
@@ -118,8 +162,8 @@ EF migrations run on API startup (`Database.Migrate()`).
 ## Requirements
 
 - Windows recommended (desktop batch launchers)
-- [.NET SDK](https://dotnet.microsoft.com/download) matching the solution target (project uses modern ASP.NET Core / .NET 10 tooling)
-- Browser with camera permission if you use barcode camera mode
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the solution target (modern ASP.NET Core / .NET 10 tooling)
+- Browser with camera permission for barcode camera mode
 - For HTTPS camera: accept the local self-signed certificate once
 
 ---
@@ -127,15 +171,15 @@ EF migrations run on API startup (`Database.Migrate()`).
 ## Installation
 
 ```bash
-git clone https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock-v2.git
-cd CanteenPOS-Barcode-Checkout-Smart-Stock-v2
+git clone https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock-v3.git
+cd CanteenPOS-Barcode-Checkout-Smart-Stock-v3
 ```
 
 ### Option A — Desktop launchers (recommended)
 
-1. Double-click **`Baslat.bat`** (or a desktop shortcut if you created one).
+1. Double-click **`Baslat.bat`** (or a desktop shortcut).
 2. Wait until the launcher reports the stack is ready.
-3. Open preferably: `https://127.0.0.1:7159/Pos`
+3. Prefer: `https://127.0.0.1:7159/Pos`
 4. Stop with **`Durdur.bat`**.
 
 ### Option B — Manual run
@@ -174,11 +218,23 @@ Then open `http://127.0.0.1:5011/Pos`.
 | Partners | Yes | No |
 | Personnel | Yes | No |
 | Student (prepaid) | Yes | No |
-| Card | Legacy data only | Not used for new sales in v2 |
+| Card | Legacy data only | Not used for new sales |
 
 ---
 
-## Project layout (important paths)
+## Cash variance quick reference
+
+| Situation | Label | Color |
+|-----------|-------|-------|
+| Count &lt; Calculated | **Eksik** (short) | Red text |
+| Count &gt; Calculated | **Fazla** (over) | Green text |
+| Count = Calculated | **Eşit** | White / lit text |
+
+Formula: **Physical count − Calculated end-of-day**.
+
+---
+
+## Project layout
 
 ```
 scripts/                 Launch helpers (Baslat / Durdur)
@@ -191,16 +247,17 @@ Durdur.bat
 README.md                You are here
 ```
 
-Local-only (not in git): SQLite DB files, HTTPS cert folders.
+Local-only (not in git): SQLite DB files, HTTPS certificate folders.
 
 ---
 
-## Migrating from v1
+## Migrating from v1 or v2
 
-1. Keep using the [v1 repository](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock) as the simpler baseline if needed.
-2. Clone **this v2 repo** separately — it is a full project, not a branch inside v1.
-3. Do **not** share the same SQLite file casually between versions unless you understand the newer migrations (v2 adds expenses, cash days, settings, pools, intake fields).
-4. Prefer a fresh DB for v2 evaluation, or back up v1’s DB before pointing v2 at it.
+1. Keep [v1](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock) and [v2](https://github.com/pmp54zpkpd-hub/CanteenPOS-Barcode-Checkout-Smart-Stock-v2) repos as historical / simpler editions.
+2. Clone **this v3 repo** separately — it is a full project, not a branch inside v1/v2.
+3. Do **not** casually reuse an older SQLite file unless you understand newer migrations (v3 adds `AppSettings.OpeningCash` and related cash/report refinements).
+4. Prefer a fresh DB for evaluation, or back up any existing DB before pointing v3 at it.
+5. After first launch, set **opening cash** once under **Ayarlar** if you are not carrying forward a previous counted day.
 
 ---
 
@@ -212,4 +269,4 @@ MIT License — free to use, study, and adapt for your own canteen or kiosk auto
 
 ## Credits
 
-Built on the operational lessons of the original **Canteen POS & Smart Stock** release, expanded into a day-to-day management suite without abandoning barcode-first checkout.
+Built on the operational lessons of **v1** and the management suite of **v2**, refined into a clearer day-end cash and reporting experience while preserving barcode-first checkout.

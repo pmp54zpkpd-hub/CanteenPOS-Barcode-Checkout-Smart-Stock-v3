@@ -23,10 +23,70 @@
     return p[2] + "." + p[1] + "." + p[0];
   }
 
-  function money(n) {
+  function moneyNum(n) {
     return (Number(n) || 0).toLocaleString("tr-TR", {
       minimumFractionDigits: 2, maximumFractionDigits: 2
-    }) + " TL";
+    });
+  }
+
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  // variance = sayım − hesaplanan → >0 Fazla, <0 Eksik, 0 Eşit
+  function setStatus(variance, hasCounted) {
+    var el = document.getElementById("vStatus");
+    var amt = document.getElementById("vStatusAmt");
+    var tl = document.getElementById("vStatusTl");
+    var wrap = document.getElementById("vStatusAmtWrap");
+    if (!el || !amt || !tl || !wrap) return;
+    el.classList.remove("is-eksik", "is-fazla", "is-esit");
+    amt.classList.remove("is-eksik", "is-fazla", "is-esit");
+    wrap.classList.remove("is-eksik", "is-fazla", "is-esit");
+    if (!hasCounted) {
+      el.textContent = "";
+      amt.textContent = "";
+      tl.textContent = "";
+      return;
+    }
+    var v = Number(variance);
+    tl.textContent = "TL";
+    if (v === 0) {
+      el.textContent = "Eşit";
+      el.classList.add("is-esit");
+      amt.textContent = "0,00";
+      wrap.classList.add("is-esit");
+    } else if (v < 0) {
+      el.textContent = "Eksik";
+      el.classList.add("is-eksik");
+      amt.textContent = moneyNum(Math.abs(v));
+      amt.classList.add("is-eksik");
+      wrap.classList.add("is-eksik");
+    } else {
+      el.textContent = "Fazla";
+      el.classList.add("is-fazla");
+      amt.textContent = moneyNum(Math.abs(v));
+      amt.classList.add("is-fazla");
+      wrap.classList.add("is-fazla");
+    }
+  }
+
+  function syncHeights() {
+    var nakit = document.querySelector(".kasa-cell-nakit .kasa-table");
+    var toplam = document.querySelector(".kasa-cell-toplam .kasa-table");
+    var veresiye = document.querySelector(".kasa-cell-veresiye .kasa-table");
+    var hint = document.querySelector(".kasa-cell-hint .kasa-hint-table");
+    if (nakit && toplam) {
+      toplam.style.minHeight = "";
+      var h1 = nakit.getBoundingClientRect().height;
+      if (h1 > 0) toplam.style.minHeight = Math.ceil(h1) + "px";
+    }
+    if (veresiye && hint) {
+      hint.style.minHeight = "";
+      var h2 = veresiye.getBoundingClientRect().height;
+      if (h2 > 0) hint.style.minHeight = Math.ceil(h2) + "px";
+    }
   }
 
   var selectedDate = todayKey();
@@ -42,30 +102,25 @@
   async function load() {
     setHint();
     var s = await KantinApi.get("/CashDays?date=" + encodeURIComponent(selectedDate));
-    document.getElementById("vOpening").textContent = money(s.openingCash);
-    document.getElementById("vSales").textContent = money(s.salesTotal);
-    document.getElementById("vSalesBreak").textContent =
-      "nakit " + money(s.cashSales) +
-      (s.cardSales ? (" · kart(eski) " + money(s.cardSales)) : "");
-    document.getElementById("vBank").textContent = money(s.bankDeposit);
-    document.getElementById("vEnd").textContent = money(s.endCash);
-    document.getElementById("vNetEnd").textContent = money(s.netEndCash);
-    document.getElementById("vCashExp").textContent = money(s.cashExpense);
-    document.getElementById("vPartners").textContent = money(s.partners);
-    document.getElementById("vPersonnel").textContent = money(s.personnel);
-    document.getElementById("vCounted").textContent =
-      s.countedEndCash != null ? money(s.countedEndCash) : "—";
-    document.getElementById("vStatus").textContent = s.cashStatus || "—";
-    document.getElementById("vNonCashSales").textContent =
-      "ortaklar " + money(s.partnersSales) +
-      " · personel " + money(s.personnelSales) +
-      " · öğrenci " + money(s.studentSales);
 
-    document.getElementById("inpOpening").value = Number(s.openingCash || 0).toFixed(2);
+    setText("vOpening", moneyNum(s.openingCash));
+    setText("vCashSales", moneyNum(s.cashSales));
+    setText("vCashSales2", moneyNum(s.cashSales));
+    setText("vCashExp", moneyNum(s.cashExpense));
+    setText("vEnd", moneyNum(s.endCash));
+    setStatus(s.variance, s.countedEndCash != null);
+
+    setText("vPartnersSales", moneyNum(s.partnersSales));
+    setText("vPersonnelSales", moneyNum(s.personnelSales));
+    setText("vStudentSales", moneyNum(s.studentSales));
+    setText("vVeresiye", moneyNum(s.veresiyeSales));
+    setText("vVeresiye2", moneyNum(s.veresiyeSales));
+    setText("vTotalSales", moneyNum(s.totalSales));
+
     document.getElementById("inpBank").value = Number(s.bankDeposit || 0).toFixed(2);
     document.getElementById("inpCounted").value =
       s.countedEndCash != null ? Number(s.countedEndCash).toFixed(2) : "";
-    document.getElementById("inpNote").value = s.surplusNote || "";
+    requestAnimationFrame(syncHeights);
   }
 
   function goSearch() {
@@ -94,12 +149,12 @@
       var countedRaw = document.getElementById("inpCounted").value;
       var body = {
         date: selectedDate,
-        openingCash: parseFloat(document.getElementById("inpOpening").value) || 0,
-        bankDeposit: parseFloat(document.getElementById("inpBank").value) || 0,
-        surplusNote: document.getElementById("inpNote").value || ""
+        bankDeposit: parseFloat(document.getElementById("inpBank").value) || 0
       };
       if (countedRaw !== "" && countedRaw != null) {
         body.countedEndCash = parseFloat(countedRaw) || 0;
+      } else {
+        body.clearCounted = true;
       }
       await KantinApi.put("/CashDays", body);
       await load();
@@ -110,4 +165,5 @@
   });
 
   load().catch(function (e) { alert(e.message); });
+  window.addEventListener("resize", syncHeights);
 })();

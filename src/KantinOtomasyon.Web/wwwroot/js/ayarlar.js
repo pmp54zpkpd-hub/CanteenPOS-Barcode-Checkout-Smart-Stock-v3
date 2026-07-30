@@ -7,6 +7,9 @@
     var s = await KantinApi.get("/Settings");
     document.getElementById("defaultMarkup").value = Number(s.defaultMarkup || 1.5);
     document.getElementById("markupHint").textContent = "Kayıtlı: ×" + Number(s.defaultMarkup || 1.5);
+    document.getElementById("openingCash").value = Number(s.openingCash || 0).toFixed(2);
+    document.getElementById("openingHint").textContent =
+      "Kayıtlı: " + money(s.openingCash || 0);
   }
 
   async function loadPools() {
@@ -43,6 +46,21 @@
       await KantinApi.put("/Settings", { defaultMarkup: m });
       await loadSettings();
       alert("Çarpan kaydedildi.");
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  document.getElementById("btnSaveOpening").addEventListener("click", async function () {
+    var o = parseFloat(document.getElementById("openingCash").value);
+    if (!Number.isFinite(o) || o < 0) {
+      alert("Başlangıç kasa 0 veya daha büyük olmalı.");
+      return;
+    }
+    try {
+      await KantinApi.put("/Settings", { openingCash: o });
+      await loadSettings();
+      alert("Başlangıç kasa kaydedildi.");
     } catch (err) {
       alert(err.message);
     }

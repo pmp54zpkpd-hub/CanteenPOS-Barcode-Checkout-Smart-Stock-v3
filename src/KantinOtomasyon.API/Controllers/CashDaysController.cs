@@ -46,19 +46,16 @@ namespace KantinOtomasyon.API.Controllers
 
         private async Task<decimal> ComputeEndCashAsync(CashDay cash, DateTime localDay, DateTime startUtc, DateTime endUtc)
         {
+            // Nakit: Başlangıç + Nakit satış − Bankaya yatan − Kasadan harcanan
             var cashSales = await _context.Sales.AsNoTracking()
                 .Where(s => s.CreatedAt >= startUtc && s.CreatedAt < endUtc && s.PaymentMethod == PaymentMethod.Cash)
                 .SumAsync(s => (decimal?)s.TotalAmount) ?? 0m;
 
-            var expenses = await _context.Expenses.AsNoTracking()
-                .Where(e => e.Date == localDay)
-                .ToListAsync();
+            var cashExpense = await _context.Expenses.AsNoTracking()
+                .Where(e => e.Date == localDay && e.ExpenseType == ExpenseType.Cash)
+                .SumAsync(e => (decimal?)e.Amount) ?? 0m;
 
-            var cashExpense = expenses.Where(e => e.ExpenseType == ExpenseType.Cash).Sum(e => e.Amount);
-            var partners = expenses.Where(e => e.ExpenseType == ExpenseType.Partners).Sum(e => e.Amount);
-            var personnel = expenses.Where(e => e.ExpenseType == ExpenseType.Personnel).Sum(e => e.Amount);
-
-            return cash.OpeningCash + cashSales - cash.BankDeposit - cashExpense - partners - personnel;
+            return cash.OpeningCash + cashSales - cash.BankDeposit - cashExpense;
         }
 
         private async Task<CashDay> GetOrCreateAsync(DateTime localDay)
@@ -66,17 +63,13 @@ namespace KantinOtomasyon.API.Controllers
             var row = await _context.CashDays.FirstOrDefaultAsync(c => c.Date == localDay);
             if (row != null) return row;
 
-            // Önceki günün net gün sonu → bu günün başlangıcı
+            // Önceki günün sayımı → bu günün başlangıcı; yoksa Ayarlar’daki başlangıç kasa
             var prevDay = localDay.AddDays(-1);
             var prev = await _context.CashDays.AsNoTracking().FirstOrDefaultAsync(c => c.Date == prevDay);
-            decimal opening = 0;
-            if (prev != null)
-            {
-                var prevStart = TimeZoneInfo.ConvertTimeToUtc(prevDay, BizTz);
-                var prevEnd = TimeZoneInfo.ConvertTimeToUtc(prevDay.AddDays(1), BizTz);
-                var prevEndCash = await ComputeEndCashAsync(prev, prevDay, prevStart, prevEnd);
-                opening = prev.CountedEndCash ?? prevEndCash;
-            }
+            var settings = await _context.AppSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1);
+            decimal opening = settings?.OpeningCash ?? 0m;
+            if (prev?.CountedEndCash != null)
+                opening = prev.CountedEndCash.Value;
 
             row = new CashDay
             {
@@ -121,17 +114,25 @@ namespace KantinOtomasyon.API.Controllers
             var personnel = expenses.Where(e => e.ExpenseType == ExpenseType.Personnel).Sum(e => e.Amount);
             var bankExpense = expenses.Where(e => e.ExpenseType == ExpenseType.Bank).Sum(e => e.Amount);
 
-            var endCash = cash.OpeningCash + cashSales - cash.BankDeposit - cashExpense - partners - personnel;
+            // NAKİT: Başlangıç + Nakit satış − Bankaya yatan − Kasadan harcanan
+            var endCash = cash.OpeningCash + cashSales - cash.BankDeposit - cashExpense;
             var counted = cash.CountedEndCash;
+
+            // Sayım − Hesaplanan: >0 fazla, <0 eksik, 0 eşit
             var variance = counted.HasValue ? counted.Value - endCash : (decimal?)null;
-            // Net: sayım varsa sayım, yoksa hesaplanan
+            // NET GÜN SONU = sayım (yoksa henüz net yok → ertesi gün için hesaplanan kullanılır)
             var netEnd = counted ?? endCash;
 
+            // VERESİYE: Ortaklar + Personel + Öğrenci satış
+            var veresiyeSales = partnersSales + personnelSales + studentSales;
+            // TOPLAM SATIŞ: Nakit + Veresiye
+            var totalSalesFormula = cashSales + veresiyeSales;
+
             string status;
-            if (!counted.HasValue) status = "Sayım girilmedi";
-            else if (variance == 0) status = "Denk";
-            else if (variance > 0) status = $"Fazla {variance.Value:0.00} TL";
-            else status = $"Eksik {Math.Abs(variance!.Value):0.00} TL";
+            if (!counted.HasValue) status = "";
+            else if (variance == 0) status = "Eşit";
+            else if (variance > 0) status = "Fazla";
+            else status = "Eksik";
 
             return Ok(new
             {
@@ -143,6 +144,8 @@ namespace KantinOtomasyon.API.Controllers
                 PartnersSales = partnersSales,
                 PersonnelSales = personnelSales,
                 StudentSales = studentSales,
+                VeresiyeSales = veresiyeSales,
+                TotalSales = totalSalesFormula,
                 BankDeposit = cash.BankDeposit,
                 CashExpense = cashExpense,
                 Partners = partners,
@@ -166,7 +169,7 @@ namespace KantinOtomasyon.API.Controllers
             var (startUtc, endUtc, localDay) = DayRange(request.Date);
             var cash = await GetOrCreateAsync(localDay);
 
-            if (request.OpeningCash.HasValue) cash.OpeningCash = request.OpeningCash.Value;
+            // OpeningCash yalnızca Ayarlar’dan güncellenir
             if (request.BankDeposit.HasValue) cash.BankDeposit = request.BankDeposit.Value;
             if (request.SurplusNote != null) cash.SurplusNote = request.SurplusNote.Trim();
 
@@ -174,6 +177,7 @@ namespace KantinOtomasyon.API.Controllers
             {
                 cash.CountedEndCash = request.CountedEndCash.Value;
                 var endCash = await ComputeEndCashAsync(cash, localDay, startUtc, endUtc);
+                // Sayım − Hesaplanan (pozitif = fazla, negatif = eksik)
                 cash.CashSurplusShortage = cash.CountedEndCash.Value - endCash;
             }
             else if (request.ClearCounted == true)

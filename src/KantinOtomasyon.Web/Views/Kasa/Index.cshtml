@@ -12,137 +12,308 @@
 }
 
 <style>
-  .kasa-card { border: 0; border-radius: 1rem; box-shadow: 0 0.35rem 1rem rgba(15,61,46,.08); }
-  .kasa-label { font-size: .8rem; text-transform: uppercase; color: #6c757d; }
-  .kasa-value { font-size: 1.45rem; font-weight: 700; }
+  .kasa-page { max-height: calc(100vh - 5.5rem); overflow: hidden; }
+  .kasa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: .75rem 1rem;
+    align-items: stretch;
+  }
+  @@media (max-width: 991.98px) {
+    .kasa-grid { grid-template-columns: 1fr; }
+  }
+  .kasa-cell-nakit { grid-column: 1; grid-row: 1; }
+  .kasa-cell-toplam { grid-column: 2; grid-row: 1; }
+  .kasa-cell-veresiye { grid-column: 1; grid-row: 2; }
+  .kasa-cell-hint { grid-column: 2; grid-row: 2; }
+  @@media (max-width: 991.98px) {
+    .kasa-cell-nakit, .kasa-cell-toplam, .kasa-cell-veresiye, .kasa-cell-hint { grid-column: 1; grid-row: auto; }
+  }
+  .kasa-cell-nakit, .kasa-cell-toplam,
+  .kasa-cell-veresiye, .kasa-cell-hint {
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .kasa-cell-nakit .kasa-table,
+  .kasa-cell-toplam .kasa-table,
+  .kasa-cell-veresiye .kasa-table,
+  .kasa-cell-hint .kasa-hint-table {
+    flex: 1; display: flex; flex-direction: column;
+  }
+  .kasa-cell-nakit .kasa-table > table,
+  .kasa-cell-toplam .kasa-table > table,
+  .kasa-cell-veresiye .kasa-table > table {
+    flex: 1; width: 100%; height: 100%;
+  }
+
+  .kasa-table { background: #fff; border-radius: .5rem; overflow: hidden; box-shadow: 0 .2rem .6rem rgba(15,61,46,.07); }
+  .kasa-table table { margin-bottom: 0; }
+  .kasa-table thead th { background: #1f2937; color: #fff; font-weight: 600; font-size: .8rem; letter-spacing: .02em; padding: .4rem .75rem; }
+  .kasa-table tbody th { width: 52%; font-weight: 500; color: #374151; background: #f9fafb; font-size: .85rem; }
+  .kasa-table td, .kasa-table th { vertical-align: middle; padding: .4rem .75rem; font-size: .85rem; }
+  .kasa-table .result-row th, .kasa-table .result-row td { background: #ecfdf5; font-weight: 700; }
+  .kasa-table .status-row th, .kasa-table .status-row td { background: #fff7ed; font-weight: 600; vertical-align: middle; }
+  .kasa-section-title { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; }
+
+  /* Tüm tutarlarda TL aynı hizada */
+  .kasa-amt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .35rem;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .kasa-amt-num {
+    min-width: 5.75rem;
+    text-align: right;
+  }
+  .kasa-amt-input {
+    width: 5.75rem;
+    text-align: right;
+    padding: .2rem .4rem;
+    border: 1px solid #ced4da;
+    border-radius: .3rem;
+    font-size: .85rem;
+    background: #fff;
+  }
+  .kasa-amt-tl {
+    width: 1.4rem;
+    flex: 0 0 1.4rem;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .kasa-status-panel {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    gap: .3rem .75rem;
+    align-items: center;
+    justify-content: end;
+    width: 100%;
+  }
+  .kasa-status-panel .btn { min-width: 4.5rem; }
+  .kasa-status-label {
+    min-width: 4.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: .85rem;
+    line-height: 1.3;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+  }
+  .kasa-status-label.is-eksik { color: #dc2626; }
+  .kasa-status-label.is-fazla { color: #16a34a; }
+  .kasa-status-label.is-esit {
+    color: #fff;
+    text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 1px #9ca3af;
+  }
+  .kasa-status-amt-wrap .kasa-amt-num.is-eksik,
+  .kasa-status-amt-wrap.is-eksik { color: #dc2626; }
+  .kasa-status-amt-wrap .kasa-amt-num.is-fazla,
+  .kasa-status-amt-wrap.is-fazla { color: #16a34a; }
+  .kasa-status-amt-wrap.is-esit .kasa-amt-num {
+    color: #fff;
+    text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 1px #9ca3af;
+  }
+
+  .kasa-table-toplam thead th { font-size: 1rem; padding: .55rem 1rem; }
+  .kasa-table-toplam tbody tr { height: 33.33%; }
+  .kasa-table-toplam tbody th,
+  .kasa-table-toplam tbody td {
+    font-size: 1.1rem;
+    padding: 1.15rem 1rem;
+  }
+  .kasa-table-toplam .kasa-amt-num { min-width: 6.5rem; }
+  .kasa-table-toplam .kasa-amt-tl { width: 1.6rem; flex-basis: 1.6rem; }
+
+  .kasa-hint-table {
+    width: 100%;
+    background: #fef2f2; border: 1px solid #fecaca; border-radius: .5rem;
+    box-shadow: 0 .15rem .4rem rgba(185,28,28,.08); overflow: hidden;
+  }
+  .kasa-hint-table > table { margin: 0; width: 100%; height: 100%; flex: 1; }
+  .kasa-hint-table th {
+    background: #b91c1c; color: #fff; font-size: .7rem; font-weight: 600;
+    padding: .35rem .65rem; text-align: center;
+  }
+  .kasa-hint-table td {
+    color: #7f1d1d; font-size: .72rem; line-height: 1.45;
+    padding: .75rem .85rem; text-align: center; vertical-align: middle;
+    height: 100%;
+  }
 </style>
 
-<div class="mb-3" data-today-iso="@todayIso">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+<div class="kasa-page" data-today-iso="@todayIso">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <div>
-            <h4 class="mb-1">Kasa</h4>
-            <div class="text-muted small">Günlük başlangıç, nakit satış, banka, harcama, sayım ve net gün sonu</div>
+            <h4 class="mb-0" style="font-size:1.15rem;">Kasa</h4>
+            <div class="text-muted" style="font-size:.75rem;">Nakit · Veresiye · Toplam satış</div>
         </div>
-        <button type="button" class="btn btn-outline-dark btn-sm" id="btnRefresh">Yenile</button>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-semibold small">Gün:</span>
+            <span class="badge text-bg-dark" id="kasaTodayBadge">@todayTr</span>
+            <input type="text" id="daySearch" class="form-control form-control-sm" style="max-width:9rem;" placeholder="gg.aa.yyyy" value="@todayTr" />
+            <button type="button" class="btn btn-dark btn-sm" id="btnDaySearch">Getir</button>
+            <button type="button" class="btn btn-warning btn-sm" id="btnToday">Bugün</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" id="btnRefresh">Yenile</button>
+        </div>
     </div>
+    <div class="small text-muted mb-2" id="kasaHint">Gösterilen: @todayTr</div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <span class="fw-semibold">Bugün:</span>
-        <span class="badge text-bg-dark fs-6" id="kasaTodayBadge">@todayTr</span>
-        <input type="text" id="daySearch" class="form-control form-control-sm" style="max-width:11rem;" placeholder="gg.aa.yyyy" value="@todayTr" />
-        <button type="button" class="btn btn-dark btn-sm" id="btnDaySearch">Getir</button>
-        <button type="button" class="btn btn-warning btn-sm" id="btnToday">Bugün</button>
-    </div>
-    <div class="small text-muted mb-3" id="kasaHint">Gösterilen: @todayTr</div>
-</div>
-
-<div class="row g-3 mb-3">
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Başlangıç kasa</div>
-            <div class="kasa-value" id="vOpening">0,00 TL</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Satış (toplam)</div>
-            <div class="kasa-value" id="vSales">0,00 TL</div>
-            <div class="small text-muted" id="vSalesBreak">nakit 0</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Hesaplanan gün sonu</div>
-            <div class="kasa-value" id="vEnd">0,00 TL</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Net gün sonu</div>
-            <div class="kasa-value text-success" id="vNetEnd">0,00 TL</div>
-            <div class="small text-muted">Ertesi gün başlangıç</div>
-        </div></div>
-    </div>
-</div>
-
-<div class="row g-3 mb-3">
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Bankaya yatan</div>
-            <div class="kasa-value" id="vBank">0,00 TL</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Kasadan harcama</div>
-            <div class="kasa-value" id="vCashExp">0,00 TL</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Ortaklar (harcama)</div>
-            <div class="kasa-value" id="vPartners">0,00 TL</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Personel (harcama)</div>
-            <div class="kasa-value" id="vPersonnel">0,00 TL</div>
-        </div></div>
-    </div>
-</div>
-
-<div class="row g-3 mb-3">
-    <div class="col-6 col-md-4">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Satış · Ortaklar / Personel / Öğrenci</div>
-            <div class="small" id="vNonCashSales">—</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-4">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Sayım yapılan gün sonu</div>
-            <div class="kasa-value" id="vCounted">—</div>
-        </div></div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card kasa-card"><div class="card-body">
-            <div class="kasa-label">Kasa durumu</div>
-            <div class="kasa-value" id="vStatus">—</div>
-        </div></div>
-    </div>
-</div>
-
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-header bg-white fw-semibold">Manuel giriş</div>
-    <div class="card-body">
-        <div class="row g-3 align-items-end">
-            <div class="col-6 col-md-3">
-                <label class="form-label">Başlangıç kasa</label>
-                <input type="number" id="inpOpening" class="form-control" min="0" step="0.01" />
-            </div>
-            <div class="col-6 col-md-3">
-                <label class="form-label">Bankaya yatan</label>
-                <input type="number" id="inpBank" class="form-control" min="0" step="0.01" />
-            </div>
-            <div class="col-6 col-md-3">
-                <label class="form-label">Sayım gün sonu</label>
-                <input type="number" id="inpCounted" class="form-control" min="0" step="0.01" placeholder="Fiziki sayım" />
-            </div>
-            <div class="col-6 col-md-3">
-                <label class="form-label">Not</label>
-                <input type="text" id="inpNote" class="form-control" placeholder="Fazla/eksik notu" />
-            </div>
-            <div class="col-12">
-                <button type="button" class="btn btn-success" id="btnSaveKasa">Kaydet</button>
-                <a class="btn btn-outline-secondary ms-2" href="/Harcama">Harcamaya git</a>
+    <div class="kasa-grid">
+        <div class="kasa-cell-nakit">
+            <div class="kasa-section-title">Nakit</div>
+            <div class="table-responsive kasa-table">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr><th>Kalem</th><th class="text-end">Tutar</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Başlangıç kasa</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vOpening">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>+ Nakit satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vCashSales">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>− Bankaya yatan</th>
+                            <td>
+                                <span class="kasa-amt">
+                                    <input type="number" id="inpBank" class="kasa-amt-input" min="0" step="0.01" />
+                                    <span class="kasa-amt-tl">TL</span>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>− Kasadan harcanan</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vCashExp">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr class="result-row">
+                            <th>= Hesaplanan gün sonu kasa</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vEnd">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr class="status-row">
+                            <th>Fiziki Kasa Sayımı</th>
+                            <td>
+                                <div class="kasa-status-panel">
+                                    <button type="button" class="btn btn-success btn-sm" id="btnSaveKasa">Kaydet</button>
+                                    <span class="kasa-amt">
+                                        <input type="number" id="inpCounted" class="kasa-amt-input" min="0" step="0.01" placeholder="Sayım" title="Fiziki sayım" />
+                                        <span class="kasa-amt-tl">TL</span>
+                                    </span>
+                                    <span class="kasa-status-label" id="vStatus"></span>
+                                    <span class="kasa-amt kasa-status-amt-wrap" id="vStatusAmtWrap">
+                                        <span class="kasa-amt-num" id="vStatusAmt"></span>
+                                        <span class="kasa-amt-tl" id="vStatusTl"></span>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-        <p class="small text-muted mt-3 mb-0">
-            Hesaplanan = Başlangıç + Nakit satış − Banka − Kasadan/Ortaklar/Personel harcama.
-            Sayım girilirse net = sayım; yoksa net = hesaplanan. Net, ertesi gün başlangıç olur.
-            Ortaklar/Personel/Öğrenci <em>satışları</em> kasaya nakit eklemez.
-        </p>
+
+        <div class="kasa-cell-toplam">
+            <div class="kasa-section-title">Toplam satış</div>
+            <div class="table-responsive kasa-table kasa-table-toplam">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr><th>Kalem</th><th class="text-end">Tutar</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Nakit satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vCashSales2">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>+ Veresiye satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vVeresiye2">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr class="result-row">
+                            <th>= Toplam satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vTotalSales">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kasa-cell-veresiye">
+            <div class="kasa-section-title">Veresiye</div>
+            <div class="table-responsive kasa-table">
+                <table class="table table-bordered mb-0">
+                    <thead>
+                        <tr><th>Kalem</th><th class="text-end">Tutar</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Ortaklar satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vPartnersSales">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>+ Personel satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vPersonnelSales">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>+ Öğrenci ön ödemeli satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vStudentSales">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                        <tr class="result-row">
+                            <th>= Gün sonu veresiye satış</th>
+                            <td>
+                                <span class="kasa-amt"><span class="kasa-amt-num" id="vVeresiye">0,00</span><span class="kasa-amt-tl">TL</span></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kasa-cell-hint">
+            <div class="kasa-section-title" style="visibility:hidden;">Bilgi</div>
+            <div class="kasa-hint-table">
+                <table>
+                    <thead><tr><th>Bilgi</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                Başlangıç kasa Ayarlar’dan seçilir. Fiziki sayımı yazıp Kaydet’e basın.
+                                Sayım − hesaplanan: negatif → Eksik, pozitif → Fazla, sıfır → Eşit.
+                                Sayım ertesi günün başlangıç kasası olur. Veresiye satışlar kasaya nakit eklemez.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 

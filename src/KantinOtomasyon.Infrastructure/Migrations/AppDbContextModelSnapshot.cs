@@ -29,6 +29,9 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                     b.Property<decimal>("DefaultMarkup")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("OpeningCash")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("AppSettings");
@@ -38,7 +41,8 @@ namespace KantinOtomasyon.Infrastructure.Migrations
                         {
                             Id = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DefaultMarkup = 1.5m
+                            DefaultMarkup = 1.5m,
+                            OpeningCash = 0m
                         });
                 });
 
